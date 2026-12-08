@@ -48,6 +48,7 @@ def test_a_grpo_job_serves_on_the_first_gpus_and_trains_on_the_rest(monkeypatch,
         assert command[:3] == ["vllm", "serve", "/mnt/halo/phase2/gemma4-26b-a4b-audit-sft-merged"]
         assert command[command.index("--reasoning-parser") + 1] == "gemma4"
         assert command[command.index("--chat-template") + 1].endswith("gemma4-reasoning-effort.jinja")
+        assert int(command[command.index("--max-model-len") + 1]) >= 49152
     assert spec["env"]["CUDA_VISIBLE_DEVICES"] == "2,3"
     assert spec["command"][:6] == ["halo", "launch", "grpo/environmental", spec["config_path"], "-n", "2"]
     assert spec["command"][-1] == "--max_steps=2" and "--report_to=none" in spec["command"]

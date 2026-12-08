@@ -34,7 +34,7 @@ lora_target_modules:
 
 # --- Environment ---
 environment_type: workspace_audit
-max_turns: 8
+max_turns: 10
 environment_kwargs:
   sandbox_backend: bubblewrap      # run_python_readonly reads nothing outside its workspace copy
   python_timeout: 10

@@ -93,7 +93,7 @@ SERVER_FLAGS = [
     "--chat-template",
     EFFORT_TEMPLATE,
     "--max-model-len",
-    "32768",
+    "49152",
 ]
 JOB_ENV = {
     "PYTHONPATH": "/workspace",
