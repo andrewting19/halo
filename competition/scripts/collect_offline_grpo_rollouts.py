@@ -96,8 +96,10 @@ async def _inspect_and_sample_one(
         results, _ = await asyncio.to_thread(env._execute_tool_calls, coerced, trajectory)
         tool_calls_used += len(results)
         turns_used += 1
+        # Gemma 4's chat template appends assistant text after tool responses and closes the turn, breaking
+        # Halo's prompt+completion prefix invariant when intermediate tool-call turns carry prelude text.
         messages.append(
-            {"role": "assistant", "content": msg.content or None, "tool_calls": wire_calls[: len(results)]}
+            {"role": "assistant", "content": None, "tool_calls": wire_calls[: len(results)]}
         )
         for result in results:
             messages.append(
