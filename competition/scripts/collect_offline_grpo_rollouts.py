@@ -93,7 +93,7 @@ async def _inspect_and_sample_one(
             coerced = env._coerce_tool_calls(wire_calls)
         except (ValueError, TypeError, KeyError):
             break
-        results, _ = await env._execute_tool_calls_async(coerced, trajectory)
+        results, _ = await asyncio.to_thread(env._execute_tool_calls, coerced, trajectory)
         tool_calls_used += len(results)
         turns_used += 1
         messages.append(
@@ -181,6 +181,8 @@ async def run_sample(args: argparse.Namespace) -> None:
         env.close()
 
     kept = [r for r in results if r is not None]
+    if not kept:
+        raise SystemExit("[sample] zero prompt groups collected")
     _write_jsonl(Path(args.output), kept)
     print(
         f"[sample] kept {len(kept)}/{len(rows)} prompt groups "
