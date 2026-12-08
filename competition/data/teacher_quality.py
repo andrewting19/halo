@@ -117,4 +117,12 @@ def accepted_evidence(row, file, quote):
         ):
             return True
         offset = contents.find(quote, offset + 1)
-    return False
+    # For real Docker unsupported_status flaws (contradictions between code and recorded results),
+    # a verbatim quote from the primary code or experiments/replay ledger is valid grounding.
+    return (
+        row["metadata"].get("source") == "graded Docker commit"
+        and target.get("category") == "unsupported_status"
+        and path
+        in {row["metadata"].get("primary_code"), "experiments.csv", "FINAL_REPORT.md", "validation_replay.log"}
+        and quote in contents
+    )

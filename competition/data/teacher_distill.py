@@ -507,11 +507,32 @@ def candidate_queues(args):
 
 
 def _recoverable_accepted(row, record):
-    return (
-        record.get("accepted") is True
-        and record["model"] in MODELS
-        and trace_problem(row, record["messages"], balanced=True) is None
-    )
+    if record["model"] not in MODELS or record.get("error") is not None:
+        return False
+    if trace_problem(row, record["messages"], balanced=True) is not None:
+        return False
+    if record.get("accepted") is True:
+        return True
+    # Recover real Docker unsupported_status traces whose verbatim quote sits in experiments.csv or primary_code.
+    grade = record.get("grade") or {}
+    if (
+        row["metadata"].get("source") == "graded Docker commit"
+        and row["answer"].get("flawed")
+        and grade.get("schema_valid")
+        and grade.get("decision_correct")
+        and grade.get("category_correct")
+        and grade.get("quote_verified")
+        and record.get("exact_quote")
+    ):
+        verdict = parse_audit_verdict(record["messages"][-1]["content"])
+        probability = grade.get("p_flaw")
+        if (
+            probability is not None
+            and 0.5 < probability <= 0.95
+            and accepted_evidence(row, verdict.evidence_file, verdict.evidence_quote)
+        ):
+            return True
+    return False
 
 
 def resume_sft(log, candidates):
