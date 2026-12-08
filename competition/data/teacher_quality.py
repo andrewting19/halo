@@ -9,10 +9,10 @@ from pilot_io import json_text
 from teacher_api import SCAFFOLD_MARKERS, THINK_TAG
 
 REASONING_EFFORT = "high"
-TOOL_CALLS = 14
+TOOL_CALLS = 18
 MIN_TOOL_CALLS = 3
 MIN_TOOL_TURNS = 2
-MAX_TOOL_TURNS = 6
+MAX_TOOL_TURNS = 7
 TOOL_TURNS = 2
 SCAFFOLD = (
     "Inspect the workspace across 2 to 5 tool-call turns using between 3 and 12 total tool calls.",

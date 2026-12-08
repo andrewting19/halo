@@ -188,11 +188,13 @@ def _answer_and_prefix(text):
 
 
 def _normalized_turn(text, reasoning, calls, wire, finish):
-    for part in (text, reasoning, json_text(calls)):
-        if THINK_TAG.search(part) or any(marker in part.lower() for marker in SCAFFOLD_MARKERS):
-            raise ProviderFailure("Teacher output contains a raw thinking tag or teacher-only instructions")
+    if THINK_TAG.search(text) or THINK_TAG.search(json_text(calls)):
+        raise ProviderFailure("Teacher output contains a raw thinking tag or teacher-only instructions")
     final, preamble = ("", text) if calls else _answer_and_prefix(text)
     disclosure = _concise_reasoning(preamble, reasoning)
+    for part in (final, disclosure, json_text(calls)):
+        if THINK_TAG.search(part) or any(marker in part.lower() for marker in SCAFFOLD_MARKERS):
+            raise ProviderFailure("Teacher output contains a raw thinking tag or teacher-only instructions")
     return Turn(final, calls, wire, finish, disclosure)
 
 
@@ -214,7 +216,7 @@ class TeacherClient:
         reserved = token_cost(model, input_bound, 0, output_cap, input_bound if may_write else 0)
         url = ENDPOINTS[provider]
         last_error = None
-        for attempt in range(1, 4):
+        for attempt in range(1, 6):
             record = {
                 "call": uuid.uuid4().hex,
                 "model": model,
@@ -250,8 +252,8 @@ class TeacherClient:
                 except (AttributeError, ValueError):
                     safe = ""
                 last_error = ProviderFailure(f"{provider} HTTP {error.code} {safe}".rstrip())
-                if error.code in {429, 502, 503, 529} and attempt < 3:
-                    time.sleep(2.0 * attempt)
+                if error.code in {429, 502, 503, 529} and attempt < 5:
+                    time.sleep(3.0 * attempt)
                     continue
                 raise last_error from None
             except (OSError, ValueError) as error:
@@ -342,7 +344,7 @@ class TeacherClient:
             "model": model.split(":", 1)[-1],
             "messages": chat,
             "tools": tools,
-            "temperature": 0,
+            "temperature": 0.4,
             "tool_choice": "auto" if can_call else "none",
             "max_tokens": 16384,
             "parallel_tool_calls": True,

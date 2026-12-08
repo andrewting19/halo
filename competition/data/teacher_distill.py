@@ -63,7 +63,7 @@ TEACHER_SYSTEM_ADDON = (
     "followed by 2 to 4 concise sentences summarizing the files and replay results you checked, "
     "then on the next line output the JSON verdict object."
 )
-GATE_MODELS = (DEEPSEEK, OPENAI)
+GATE_MODELS = (BASETEN, OPENAI)
 
 
 class DockerPython(SandboxExecutor):
@@ -626,9 +626,11 @@ def run_distill(args, env, client):
                     budget_blocked.add(provider_of(model))
                 if error.startswith("ProviderFailure"):
                     failures[model] += 1
-                    if failures[model] == 6 and model in available:
+                    if failures[model] >= 8 and model in available:
                         available.remove(model)
-                        print("Paused model after six transport errors", model, error, flush=True)
+                        print("Paused model after eight consecutive transport errors", model, error, flush=True)
+                else:
+                    failures[model] = 0
                 if record["accepted"]:
                     accepted[row["id"]] = (row, record)
                     counts[lane] += 1
@@ -674,7 +676,8 @@ def main():
     caps = {vendor: getattr(args, f"{vendor}_cap") for vendor in CAPS}
     keys = credentials(args.env_file)
     if args.mode == "gate" and any(provider_of(model) not in keys for model in GATE_MODELS):
-        parser.error("The gate requires NEBIUS_API_KEY and OPENAI_API_KEY.")
+        needed = ", ".join(f"{provider_of(m).upper()}_API_KEY" for m in GATE_MODELS)
+        parser.error(f"The gate requires {needed}.")
     client = TeacherClient(keys, CostLedger(args.directory / "costs.jsonl", caps=caps))
     try:
         success = run_gate(args, env, client) if args.mode == "gate" else run_distill(args, env, client)
