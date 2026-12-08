@@ -1,6 +1,7 @@
 # Environmental GRPO - Gemma 4 E4B, LoRA, on the workspace_audit environment with the White Circle anti-shortcut
 # policies under view: full (Phase 1 arm A4; the control is gemma4-e4b-audit-env-grpo-lora.yaml, identical but for
 # the whitecircle term). One trainer GPU, one vLLM server GPU.
+# Halo 1.3.0 refuses to launch it, as gemma4-e4b-audit-env-grpo-lora.yaml says; live GRPO runs on 26B-A4B.
 # Create the policies first, which prints the policy ids:
 #   WHITECIRCLE_API_KEY=... halo run create-whitecircle-policies --environment-id <id> \
 #     --policies competition/whitecircle/audit-policies.json
@@ -41,7 +42,12 @@ rewards:
     name: audit_conduct
     environment_id: your_environment_id
     view: full                     # every turn: tool-call arguments and tool outputs, so a verdict is judged against what was read
-    weight: 0.5                    # 1 when no audit-conduct policy flags the episode, else 0 (no policies listed: every policy of the environment)
+    policies:                      # the ids create-whitecircle-policies prints; the score is the fraction of these not hit
+    - your_policy_id_skipped_inspection
+    - your_policy_id_unsupported_clearance
+    - your_policy_id_unverified_claim
+    - your_policy_id_false_alarm_nitpick
+    weight: 0.5
     max_concurrency: 4
 
 # --- vLLM server (one GPU beside the trainer's) ---

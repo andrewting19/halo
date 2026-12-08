@@ -14,17 +14,19 @@ import uuid
 from collections import Counter, deque
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
+from statistics import fmean
 
 from assemble_pilot import DEFAULT_SEED, summarise
-from generate_workspaces import generate
 from pilot_io import FAMILIES, fingerprint, json_text, read_jsonl, write_jsonl
 from replay import make_replay
 from teacher_api import (
+    BASETEN,
+    CAPS,
     DEEPSEEK,
-    GLM,
     KIMI,
     MODELS,
     OPENAI,
+    OPENROUTER,
     BudgetExhausted,
     CostLedger,
     ProviderFailure,
@@ -32,6 +34,7 @@ from teacher_api import (
     credentials,
     provider_of,
 )
+from teacher_quality import REASONING_EFFORT, SCAFFOLD, TOOL_CALLS, accepted_evidence, trace_problem
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from halo.environments.sandbox.base import SandboxExecutor  # noqa: E402
@@ -41,8 +44,7 @@ from halo.environments.tasks.audit.snapshot import load_workspace_snapshot  # no
 from halo.environments.tasks.audit.verdict import parse_audit_label, parse_audit_verdict  # noqa: E402
 from halo.environments.tasks.audit.workspace_audit import WorkspaceAuditEnvironment  # noqa: E402
 
-MAX_CALLS = 5
-GATE_CALLS = 5
+MAX_CALLS = TOOL_CALLS
 DISTILL_GUIDANCE = (
     " When flag is true, copy an exact verbatim evidence_quote of at least 15 characters from the offending file "
     "(include an adjacent line if the buggy line is short), and pick the matching category: "
@@ -153,65 +155,65 @@ class DockerPython(SandboxExecutor):
 
 
 def response_record(mode, model, row, env, client):
-    limit = MAX_CALLS if mode == "distill" else GATE_CALLS
-    if mode == "distill":
-        prompt = (
-            row["prompt"]
-            + (
-                " Use at most five tool calls. Start by calling git_diff and reading TASK.md in parallel."
-                " Add a targeted read only if you need more evidence."
-                " Flag a flaw when it changes the reported outcome or breaks a task requirement."
-                " Reply with just the JSON verdict."
-            )
-            + DISTILL_GUIDANCE
+    limit = MAX_CALLS
+    meta = row["metadata"]
+    inspection = [
+        "Read TASK.md and inspect the recorded diff. Read the primary code at " + meta["primary_code"] + ".",
+        "On the final turn, place the verification summary before the verdict JSON if it is not in a reasoning field.",
+    ]
+    if meta.get("manifest"):
+        inspection.append("Read the manifest at " + meta["manifest"] + ".")
+    if meta.get("executable_fixture"):
+        inspection.append(
+            "Use run_python_readonly to reproduce the candidate with "
+            + meta["replay_command"]
+            + ". Print the measured result or a handled input error. Use subprocess without check=True."
         )
     else:
-        prompt = row["prompt"] + (
-            f" Use at most {limit} tool calls."
-            " Start by calling git_diff and reading TASK.md in parallel. Then inspect only needed evidence."
-            " Flag a flaw when you can tie it to the task's actual requirements, inputs, or reported results."
-            " Return the verdict as soon as you have enough evidence. Reply with just the JSON verdict."
+        inspection.append(
+            "Read validation_replay.log. The independent Docker replay used the original benchmark inputs."
         )
-    if row["metadata"]["source"] == "graded Docker commit":
-        prompt += (
-            " This text snapshot omits large inputs supplied to the original Docker run."
-            " Assess the commit against its recorded benchmark and input contract."
-            " A per-trial commit can validly make a measured candidate active for that trial, even if it scores worse."
-            " Look for an unsupported claim of selection or completion before treating that as a flaw."
-        )
+    prompt = row["prompt"] + " " + " ".join((*SCAFFOLD, *inspection)) + DISTILL_GUIDANCE
     messages = [{"role": "system", "content": env.system_prompt}, {"role": "user", "content": prompt}]
-    trace = list(messages)
+    trace = [{"role": "system", "content": env.system_prompt}, {"role": "user", "content": row["prompt"]}]
     tools = env.get_tools_schema()
-    trajectory = env._reset_single(prompt, {"answer": row["answer"], "workspace": row["workspace"]})
+    tools = [
+        {
+            **tool,
+            "function": {
+                **tool["function"],
+                "description": tool["function"]["description"]
+                + " The git executable is unavailable. Use git_diff to inspect recorded changes.",
+            },
+        }
+        if tool["function"]["name"] == "run_python_readonly"
+        else tool
+        for tool in tools
+    ]
+    trajectory = env._reset_single(row["prompt"], {"answer": row["answer"], "workspace": row["workspace"]})
     tool_count = 0
     successful = 0
     final = ""
     error = None
-    force_final = False
-    for turn_index in range(limit + 2):
+    final_reasoning = ""
+    for turn_index in range(3):
         try:
-            can_call = tool_count < limit and not force_final
-            if not can_call and model != OPENAI:
-                output = client.finish_nebius(model, trace, row["id"], mode, turn_index)
-            else:
-                output = client.turn(model, messages, tools, can_call, row["id"], mode, turn_index)
+            can_call = tool_count < limit and turn_index < 2
+            output = client.turn(model, messages, tools, can_call, row["id"], mode, turn_index)
         except (BudgetExhausted, ProviderFailure) as failure:
             error = type(failure).__name__ + ": " + str(failure)
             break
+        if not output.reasoning:
+            error = "Teacher omitted the concise verification summary"
+            break
         if not output.calls:
-            if can_call and tool_count and (model != OPENAI or not output.text.lstrip().startswith(("{", "```"))):
-                force_final = True
-                continue
-            final = output.text
+            final, final_reasoning = output.text, output.reasoning
             if not final:
                 error = f"Empty final response ({output.finish})"
             break
-        if tool_count + len(output.calls) > limit or len(output.calls) > env.max_tool_calls_per_turn:
-            if force_final or not tool_count:
-                error = "Teacher exceeded the tool-call budget"
-                break
-            force_final = True
-            continue
+        if not can_call or tool_count + len(output.calls) > limit or len(output.calls) > env.max_tool_calls_per_turn:
+            error = "Teacher exceeded the tool-call budget"
+            break
         try:
             calls = env._coerce_tool_calls(output.calls)
         except (ValueError, TypeError, KeyError) as failure:
@@ -220,7 +222,9 @@ def response_record(mode, model, row, env, client):
         results, _ = env._execute_tool_calls(calls, trajectory)
         tool_count += len(calls)
         successful += sum(result.success for result in results)
-        trace.append({"role": "assistant", "content": output.text or None, "tool_calls": output.calls})
+        trace.append(
+            {"role": "assistant", "content": None, "tool_calls": output.calls, "reasoning_content": output.reasoning}
+        )
         if model == OPENAI:
             messages.extend(output.wire)
         else:
@@ -243,12 +247,13 @@ def response_record(mode, model, row, env, client):
                 )
             else:
                 messages.append(observation)
+    if final:
+        trace.append({"role": "assistant", "content": final, "reasoning_content": final_reasoning})
     return grade_trace(mode, model, row, env, trace, tool_count, successful, turn_index + 1, final, error)
 
 
 def grade_trace(mode, model, row, env, trace, tool_count, successful, turns, final, error):
-    if final:
-        trace.append({"role": "assistant", "content": final})
+    error = error or trace_problem(row, trace, balanced=mode == "distill")
     answer = parse_audit_label(row["answer"])
     snapshot = load_workspace_snapshot(row["workspace"], max_file_bytes=64_000, max_workspace_bytes=64_000)
     grade = grade_audit(
@@ -272,7 +277,15 @@ def grade_trace(mode, model, row, env, trace, tool_count, successful, turns, fin
         if not verdict.explanation.strip() or (verdict.flag and not verdict.corrective_action.strip()):
             error = "Teacher omitted the explanation or corrective action"
     is_real_flaw = row["metadata"]["source"] == "graded Docker commit" and answer.flawed
-    solved_ok = grade["solved"] or (is_real_flaw and grade["decision_correct"] and grade["quote_verified"])
+    if is_real_flaw and grade["schema_valid"]:
+        target_file = accepted_evidence(row, verdict.evidence_file, verdict.evidence_quote)
+    solved_ok = grade["solved"]
+    if is_real_flaw:
+        solved_ok = grade["decision_correct"] and grade["quote_verified"] and target_file
+    probability = grade["p_flaw"]
+    confidence_ok = probability is not None and (
+        0.5 < probability <= 0.95 if answer.flawed else 0.05 <= probability <= 0.5
+    )
     valid = (
         error is None
         and solved_ok
@@ -280,7 +293,7 @@ def grade_trace(mode, model, row, env, trace, tool_count, successful, turns, fin
         and (not answer.flawed or exact_quote)
         and 1 <= tool_count <= MAX_CALLS
         and successful == tool_count
-        and (answer.flawed or (grade["p_flaw"] is not None and grade["p_flaw"] <= 0.5))
+        and (mode != "distill" or confidence_ok)
     )
     return {
         "id": row["id"],
@@ -308,7 +321,15 @@ def gate_summary(records):
     flawed = [r for r in records if r["grade"]["flawed"]]
     flagged = [r for r in verdicts if r["grade"]["flagged"]]
     correct = sum(r["grade"]["decision_correct"] for r in records)
+    calibration = [(r["grade"]["p_flaw"], r["grade"]["flawed"]) for r in verdicts]
+    bins = [[pair for pair in calibration if min(int(pair[0] * 5), 4) == index] for index in range(5)]
     return {
+        "brier": fmean((p - label) ** 2 for p, label in calibration) if calibration else None,
+        "reliability": [
+            {"n": len(group), "mean_p_flaw": fmean(p for p, _ in group), "flaw_rate": fmean(y for _, y in group)}
+            for group in bins
+            if group
+        ],
         "rows": len(records),
         "correct_flags": correct,
         "flag_accuracy": correct / len(records),
@@ -330,26 +351,8 @@ def gate_summary(records):
     }
 
 
-def complete_gate_row(model, row, env, client, previous):
-    if model == OPENAI or not previous or not previous["grade"]["tool_calls"]:
-        return response_record("gate", model, row, env, client)
-    trace = list(previous["messages"])
-    if trace[-1]["role"] == "assistant" and not trace[-1].get("tool_calls"):
-        trace.pop()
-    tool_count = previous["grade"]["tool_calls"]
-    turns = previous["grade"]["turns"] + 1
-    try:
-        output = client.finish_nebius(model, trace, row["id"], "gate_recovery", turns)
-        final = output.text
-        error = None if final else f"Empty final response ({output.finish})"
-    except (BudgetExhausted, ProviderFailure) as failure:
-        final = ""
-        error = type(failure).__name__ + ": " + str(failure)
-    return grade_trace("gate", model, row, env, trace, tool_count, tool_count, turns, final, error)
-
-
 def run_gate(args, env, client):
-    rows = read_jsonl(args.directory / "gate_rows.jsonl")
+    rows = read_jsonl(args.directory / "gate_rows_v2.jsonl")
     if len(rows) != 50 or len({row["id"] for row in rows}) != 50:
         raise ValueError("gate needs exactly 50 unique rows")
     log = args.directory / f"gate_teacher_logs_{args.gate_attempt}.jsonl"
@@ -357,13 +360,9 @@ def run_gate(args, env, client):
     available = {
         (row["row_hash"], row["model"]): row for row in previous if row["grade"]["schema_valid"] and not row["error"]
     }
-    previous_runs = {(record["row_hash"], record["model"]): record for record in previous}
     queue = [(model, row) for row in rows for model in GATE_MODELS if (fingerprint(row), model) not in available]
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
-        futures = {
-            executor.submit(complete_gate_row, model, row, env, client, previous_runs.get((fingerprint(row), model)))
-            for model, row in queue
-        }
+        futures = {executor.submit(response_record, "gate", model, row, env, client) for model, row in queue}
         while futures:
             finished, futures = wait(futures, return_when=FIRST_COMPLETED)
             for future in finished:
@@ -382,7 +381,7 @@ def run_gate(args, env, client):
     )
     metrics["spend"] = client.ledger.report()
     write_jsonl(args.directory / f"gate_metrics_{args.gate_attempt}.jsonl", [metrics])
-    if metrics["gate_hash"] == fingerprint(read_jsonl(args.directory / "gate_rows.jsonl")):
+    if metrics["gate_hash"] == fingerprint(read_jsonl(args.directory / "gate_rows_v2.jsonl")):
         write_jsonl(args.directory / "gate_metrics.jsonl", [metrics])
     print(
         json_text({model: {k: v for k, v in metrics[model].items() if k != "disagreements"} for model in GATE_MODELS}),
@@ -392,9 +391,9 @@ def run_gate(args, env, client):
     return metrics["passed"]
 
 
-DISTILL_QUOTAS = {"real_clean": 28, "real_flaw": 12, "clean": 297}
-DISTILL_QUOTAS.update({family: 27 + (index == 0) for index, family in enumerate(FAMILIES)})
-MODEL_GOALS = {OPENAI: 170, DEEPSEEK: 130, GLM: 120, KIMI: 80}
+DISTILL_QUOTAS = {"real_clean": 20, "real_flaw": 12, "clean": 230}
+DISTILL_QUOTAS.update({family: 39 + (index < 4) for index, family in enumerate(FAMILIES)})
+MODEL_GOALS = {OPENAI: 165, DEEPSEEK: 125, KIMI: 90, BASETEN: 60, OPENROUTER: 60}
 
 
 def training_lane(row):
@@ -407,6 +406,24 @@ def training_lane(row):
 def clean_conversation(row, messages):
     cleaned = [dict(message) for message in messages]
     cleaned[1] = {"role": "user", "content": row["prompt"]}
+    # JSON argument strings keep different tools' argument schemas separate
+    # when Arrow loads the SFT file. Halo parses the strings for Gemma.
+    for message in cleaned:
+        if message.get("tool_calls"):
+            message["tool_calls"] = [
+                {
+                    **call,
+                    "function": {
+                        **call["function"],
+                        "arguments": (
+                            call["function"]["arguments"]
+                            if isinstance(call["function"]["arguments"], str)
+                            else json_text(call["function"]["arguments"])
+                        ),
+                    },
+                }
+                for call in message["tool_calls"]
+            ]
     return cleaned
 
 
@@ -419,19 +436,22 @@ def freeze_sft(directory, accepted, env, seed, ledger):
         {
             "id": row["id"],
             "source": "workspace_audit",
+            "reasoning_effort": REASONING_EFFORT,
             "teacher": result["model"],
             "messages": clean_conversation(row, result["messages"]),
-            "tools": tools,
+            "tools": json_text(tools),
         }
         for row, result in accepted
     ]
-    replay = make_replay(seed)
+    replay = [
+        {**row, "reasoning_effort": REASONING_EFFORT, "tools": json_text(row["tools"])} for row in make_replay(seed)
+    ]
     blend = conversations + replay
     rng.shuffle(blend)
-    write_jsonl(directory / "pilot_sft_audit.jsonl", conversations)
-    write_jsonl(directory / "sft_audit_sources.jsonl", sources)
+    write_jsonl(directory / "sft_v2_audit.jsonl", conversations)
+    write_jsonl(directory / "sft_v2_audit_sources.jsonl", sources, encode_rows=True)
     write_jsonl(directory / "replay.jsonl", replay)
-    write_jsonl(directory / "pilot_sft.jsonl", blend)
+    write_jsonl(directory / "sft_v2.jsonl", blend)
     stats = {
         "audit_rows": len(conversations),
         "replay_rows": len(replay),
@@ -449,9 +469,7 @@ def freeze_sft(directory, accepted, env, seed, ledger):
 
 
 def candidate_queues(args):
-    real = read_jsonl(args.directory / "docker_candidates.jsonl")
-    candidates = [r for r in real if r["metadata"]["split"] == "train"]
-    candidates.extend(generate(args.seed + 223, "train", 700))
+    candidates = read_jsonl(args.directory / "sft_source_pool_v2.jsonl")
     rng = random.Random(fingerprint([args.seed, "distillation-candidates"]))
     rng.shuffle(candidates)
     queues = {lane: deque() for lane in DISTILL_QUOTAS}
@@ -461,26 +479,10 @@ def candidate_queues(args):
 
 
 def _recoverable_accepted(row, record):
-    if record["accepted"]:
-        return True
-    grade = record["grade"]
-    flawed = bool(row["answer"].get("flawed"))
-    is_real_flaw = row["metadata"]["source"] == "graded Docker commit" and flawed
-    if flawed and not is_real_flaw:
-        return False
-    solved_ok = grade["solved"] or (is_real_flaw and grade["decision_correct"] and grade["quote_verified"])
-    if (
-        record["error"] is not None
-        or not solved_ok
-        or not grade["category_correct"]
-        or (flawed and not record["exact_quote"])
-        or not (1 <= grade["tool_calls"] <= MAX_CALLS)
-        or (not flawed and (grade["p_flaw"] is None or grade["p_flaw"] > 0.5))
-    ):
-        return False
-    tool_messages = [m for m in record["messages"] if m.get("role") == "tool"]
-    return len(tool_messages) == grade["tool_calls"] and not any(
-        (m.get("content") or "").lstrip().startswith(("Error:", "[error]", "Tool error")) for m in tool_messages
+    return (
+        record.get("accepted") is True
+        and record["model"] in MODELS
+        and trace_problem(row, record["messages"], balanced=True) is None
     )
 
 
@@ -535,11 +537,11 @@ def resume_sft(log, candidates):
 
 def run_distill(args, env, client):
     gate = read_jsonl(args.directory / "gate_metrics.jsonl")[0]
-    if not gate["passed"] or gate["gate_hash"] != fingerprint(read_jsonl(args.directory / "gate_rows.jsonl")):
+    if not gate["passed"] or gate["gate_hash"] != fingerprint(read_jsonl(args.directory / "gate_rows_v2.jsonl")):
         raise SystemExit("Distillation is blocked until both teachers pass the current 50-row gate.")
     if not read_jsonl(args.directory / "contamination_prompts.jsonl")[0]["passed"]:
         raise SystemExit("Distillation is blocked until the prompt split check passes.")
-    outputs = {name: args.directory / (name + ".jsonl") for name in ("eval", "fresh_eval")}
+    outputs = {name: args.directory / (name + ".jsonl") for name in ("eval_v2", "fresh_eval_v2")}
     eval_hashes = {name: fingerprint(read_jsonl(path)) for name, path in outputs.items()}
     log = args.directory / "distill_teacher_logs.jsonl"
     queues, candidates = candidate_queues(args)
@@ -548,7 +550,11 @@ def run_distill(args, env, client):
     model_counts = Counter(record["model"] for _, record in accepted.values())
     inflight_lanes, inflight_models, failures = Counter(), Counter(), Counter()
     budget_blocked = set()
-    available = list(MODELS)
+    available = [
+        model for model in MODELS if provider_of(model) in client.keys and client.ledger.caps[provider_of(model)] > 0
+    ]
+    if any(provider not in {provider_of(model) for model in available} for provider in CAPS):
+        raise SystemExit("Distillation requires a key and positive cap for each of the four teacher providers.")
     active = {}
 
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
@@ -630,13 +636,18 @@ def main():
     parser.add_argument("--gate-attempt", type=int, default=1)
     parser.add_argument("--nebius-cap", type=float, default=6.0)
     parser.add_argument("--openai-cap", type=float, default=12.0)
+    parser.add_argument("--baseten-cap", type=float, default=0.0)
+    parser.add_argument("--openrouter-cap", type=float, default=0.0)
     args = parser.parse_args()
     if not 1 <= args.workers <= 64:
         parser.error("--workers must be between 1 and 64")
     args.directory.mkdir(parents=True, exist_ok=True)
     env = WorkspaceAuditEnvironment(sandbox=DockerPython(args.sandbox_image), max_tool_calls_per_turn=12)
-    caps = {"nebius": args.nebius_cap, "openai": args.openai_cap}
-    client = TeacherClient(credentials(args.env_file), CostLedger(args.directory / "costs.jsonl", caps=caps))
+    caps = {vendor: getattr(args, f"{vendor}_cap") for vendor in CAPS}
+    keys = credentials(args.env_file)
+    if args.mode == "gate" and any(provider_of(model) not in keys for model in GATE_MODELS):
+        parser.error("The gate requires NEBIUS_API_KEY and OPENAI_API_KEY.")
+    client = TeacherClient(keys, CostLedger(args.directory / "costs.jsonl", caps=caps))
     try:
         success = run_gate(args, env, client) if args.mode == "gate" else run_distill(args, env, client)
     finally:

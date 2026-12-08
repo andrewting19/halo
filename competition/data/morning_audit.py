@@ -17,20 +17,20 @@ def compact(text, limit=125):
 
 def report(directory, seed, *, prompt_training=False):
     rng = random.Random(fingerprint([seed, "morning-audit"]))
+    v2 = (directory / "eval_v2.jsonl").exists()
     if prompt_training:
-        prompts = [
-            row
-            for name in ("grpo_50_50", "grpo_70_30", "grpo_80_20")
-            for row in read_jsonl(directory / (name + ".jsonl"))
-        ]
+        names = ("grpo_50_50_v2",) if v2 else ("grpo_50_50", "grpo_70_30", "grpo_80_20")
+        prompts = [row for name in names for row in read_jsonl(directory / f"{name}.jsonl")]
         train_title = "GRPO training prompts (15 random)"
         train_sample = [(row, None) for row in rng.sample(prompts, 15)]
     else:
-        sft = read_jsonl(directory / "pilot_sft_audit.jsonl")
-        sources = {row["id"]: row for row in read_jsonl(directory / "sft_audit_sources.jsonl")}
+        conversations = "sft_v2_audit.jsonl" if v2 else "pilot_sft_audit.jsonl"
+        source = "sft_v2_audit_sources.jsonl" if v2 else "sft_audit_sources.jsonl"
+        sft = read_jsonl(directory / conversations)
+        sources = {row["id"]: row for row in read_jsonl(directory / source)}
         train_title = "SFT training conversations (15 random)"
         train_sample = [(sources[row["id"]], row) for row in rng.sample(sft, 15)]
-    eval_rows = read_jsonl(directory / "eval.jsonl")
+    eval_rows = read_jsonl(directory / ("eval_v2.jsonl" if v2 else "eval.jsonl"))
     groups = (
         (train_title, train_sample),
         (

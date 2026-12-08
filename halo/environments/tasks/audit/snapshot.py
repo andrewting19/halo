@@ -157,9 +157,12 @@ class WorkspaceSnapshot:
 
 
 def _inline_entries(files: Any) -> Iterator[_Entry]:
+    """A null entry is absent: a dataset loader that reads the payload as a struct writes every path another row holds."""
     if not isinstance(files, Mapping):
         raise ValueError(f"workspace 'files' must map paths to text, got {type(files).__name__}")
     for name, text in files.items():
+        if text is None:
+            continue
         if not isinstance(text, str):
             raise ValueError(f"workspace file {name!r} must hold text, got {type(text).__name__}")
         data = text.encode("utf-8")
@@ -210,13 +213,15 @@ def _directory_entries(directory: Any) -> Iterator[_Entry]:
 
 
 def _diff_map(diffs: Any) -> dict[str, str]:
+    """A null diff is absent, as in :func:``_inline_entries``."""
     if diffs is None:
         return {}
-    if not isinstance(diffs, Mapping) or not all(
-        isinstance(ref, str) and ref and isinstance(text, str) for ref, text in diffs.items()
-    ):
+    if not isinstance(diffs, Mapping):
         raise ValueError("workspace 'diffs' must map each non-empty ref to its diff text")
-    return dict(diffs)
+    recorded = {ref: text for ref, text in diffs.items() if text is not None}
+    if not all(isinstance(ref, str) and ref and isinstance(text, str) for ref, text in recorded.items()):
+        raise ValueError("workspace 'diffs' must map each non-empty ref to its diff text")
+    return recorded
 
 
 def load_workspace_snapshot(payload: Any, *, max_file_bytes: int, max_workspace_bytes: int) -> WorkspaceSnapshot:

@@ -1,23 +1,26 @@
-# Environmental GRPO - Gemma 4 26B-A4B, LoRA (r=64, attention projections), no EP, ZeRO-2, on the workspace_audit
-# environment with the White Circle anti-shortcut policies under view: full (Phase 2 flagship run).
-# Create the policies first: WHITECIRCLE_API_KEY=... halo run create-whitecircle-policies --environment-id <id> \
-#   --policies competition/whitecircle/audit-policies.json
-# Serve with: --moe-backend triton --enable-auto-tool-choice --tool-call-parser gemma4 --reasoning-parser gemma4
-#   --return-tokens-as-token-ids --weight-transfer-config '{"backend":"nccl"}' on the patched vllm-server image
-#   --chat-template /jinja-templates/gemma4/gemma4-reasoning-effort.jinja (the file chat_template: pins below).
-# Launch: start 2 vLLM servers on GPUs 4-7, then
-#   WHITECIRCLE_API_KEY=... CUDA_VISIBLE_DEVICES=0,1,2,3 DIST_NCCL_TIMEOUT_MINUTES=60 torchrun --nproc_per_node=4 \
+# Environmental GRPO - Gemma 4 26B-A4B, LoRA (r=64, attention projections) on the merged SFT checkpoint, thinking on at
+# high effort, on the workspace_audit environment with the White Circle audit-conduct policies under view: full (Phase 2
+# treatment arm; the control is gemma4-26b-a4b-audit-env-grpo-control-lora.yaml, identical but for the whitecircle term).
+# Create the policies first, which prints the four policy ids for `policies:` below:
+#   WHITECIRCLE_API_KEY=... halo run create-whitecircle-policies --environment-id <id> \
+#     --policies competition/whitecircle/audit-policies.json
+# Four GPUs in one container (Modal B200:4 or H100:4): two vLLM servers on GPUs 0 and 1, the trainer on GPUs 2 and 3.
+# Serve each with: --moe-backend triton --enable-auto-tool-choice --tool-call-parser gemma4 --reasoning-parser gemma4
+#   --return-tokens-as-token-ids --weight-transfer-config '{"backend":"nccl"}' on the patched vllm-server image,
+#   --chat-template jinja-templates/gemma4/gemma4-reasoning-effort.jinja (the file chat_template: pins below).
+# Launch: python competition/scripts/launch_modal_job.py grpo --config <this config>, or with the servers up:
+#   WHITECIRCLE_API_KEY=... CUDA_VISIBLE_DEVICES=2,3 DIST_NCCL_TIMEOUT_MINUTES=60 torchrun --nproc_per_node=2 \
 #   scripts/training/grpo/environmental.py <this config>
 
-# --- Model ---
-model_name_or_path: google/gemma-4-26B-A4B-it
+# --- Model: the SFT adapter merged into the base (see gemma4-26b-a4b-audit-sft-lora.yaml) ---
+model_name_or_path: /mnt/halo/phase2/gemma4-26b-a4b-audit-sft-merged
 chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja  # served by the same file
 force_chat_template: true
 attn_implementation: sdpa          # global_head_dim=512 rules out every flash kernel; the loader forces mem-efficient SDPA
 
-# --- Parallelism (4 train GPUs, DP=4, ZeRO-2) ---
+# --- Parallelism (2 train GPUs, DP=2, ZeRO-3 so the same file fits 80 GB H100s) ---
 expert_parallel_size: 1
-fsdp_reshard_after_forward: false
+fsdp_reshard_after_forward: true
 
 # --- LoRA (attention projections) ---
 use_peft: true
@@ -35,7 +38,7 @@ max_turns: 8
 environment_kwargs:
   sandbox_backend: bubblewrap      # run_python_readonly reads nothing outside its workspace copy
   python_timeout: 10
-  reasoning_effort: low            # stated in the system turn by the effort template
+  reasoning_effort: high           # stated in the system turn by the effort template, as in SFT
   max_length_cutoff_recoveries: 1
   tool_error_penalty: 0.05         # a refused path escape or a malformed call
   turn_overflow_penalty: 0.2       # ran out of turns without a verdict
@@ -47,14 +50,19 @@ rewards:
     name: audit_conduct
     environment_id: your_environment_id
     view: full                     # every turn: tool-call arguments and tool outputs, so a verdict is judged against what was read
-    weight: 0.5                    # 1 when no audit-conduct policy flags the episode, else 0 (no policies listed: every policy of the environment)
+    policies:                      # the ids create-whitecircle-policies prints; the score is the fraction of these not hit
+    - your_policy_id_skipped_inspection
+    - your_policy_id_unsupported_clearance
+    - your_policy_id_unverified_claim
+    - your_policy_id_false_alarm_nitpick
+    weight: 0.5
     max_concurrency: 4
 
 # --- Ray workers ---
 rollout_actor_budget: 64
-max_concurrent_rollouts: 48
+max_concurrent_rollouts: 32
 
-# --- vLLM servers ---
+# --- vLLM servers (GPUs 0 and 1) ---
 rollout_server_configs:
 - url: "http://localhost:8000"
   group_port: 51216
@@ -68,9 +76,9 @@ episode_timeout: 2400
 # --- Rollout generation ---
 rollout_temperature: 1.0
 rollout_top_p: 1.0
-rollout_max_tokens: 12288
-rollout_max_answer_tokens: 4096
-rollout_max_episode_tokens: 49152
+rollout_max_tokens: 8192
+rollout_max_answer_tokens: 2048    # a tool call or the verdict after the reasoning; the reasoning gets the rest of the turn
+rollout_max_episode_tokens: 24576
 rollout_reasoning_end_token: "<channel|>"  # Gemma 4's reasoning close, the token vLLM's thinking budget forces
 
 # --- Dataset: `prompt`, `answer` (the audit label) and `workspace` (the snapshot payload) ---
@@ -80,12 +88,12 @@ context_fields:
 - workspace
 max_prompt_length: null
 
-# --- GRPO objective: KL-free, importance-sampling bands as the trust region ---
+# --- GRPO objective: importance-sampling bands as the trust region, a KL anchor to the SFT policy ---
 num_generations: 8
 num_generations_eval: 1           # one eval episode per held-out row
 use_chunked_grpo_logprobs: true    # required for Gemma 4 (262k vocabulary)
 loss_type: dapo
-beta: 0.0
+beta: 0.04                         # k3 KL to the reference, the merged SFT weights with the adapter off
 num_iterations: 1
 epsilon: 0.2
 isr_geo_band_min: 0.95
@@ -105,12 +113,12 @@ enable_prefetch: true
 # --- Training ---
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
-eval_rollout_batch_size: 48
-gradient_accumulation_steps: 16    # dp 4 x 16 = 64 episodes/step; must divide by num_generations
-max_steps: 200
+eval_rollout_batch_size: 32
+gradient_accumulation_steps: 16    # dp 2 x 16 = 32 episodes (4 prompts) a step; must divide by num_generations
+max_steps: 60
 learning_rate: 3.0e-06
 lr_scheduler_type: cosine
-warmup_steps: 10
+warmup_steps: 5
 
 # --- Optimization ---
 moe_balancing: none                # Gemma 4 has no aux-loss wiring and no bias-update support
@@ -120,10 +128,10 @@ fp32_grad_reduce: true
 
 # --- Output ---
 output_dir: checkpoints/audit-env-grpo-whitecircle-gemma4-26b-a4b-lora
-save_steps: 20
+save_steps: 15
 save_total_limit: 4
 eval_strategy: steps
-eval_steps: 25
+eval_steps: 15
 eval_on_start: true
 
 # --- Logging ---

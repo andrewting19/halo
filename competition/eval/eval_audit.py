@@ -13,17 +13,30 @@ standard deviation of each metric.
     python competition/eval/eval_audit.py --dataset eval.jsonl --serve google/gemma-4-E4B-it \
         --adapter /outputs/sft-e4b/run/checkpoint-200 --seeds 0 1 2 --output_dir /outputs/eval/sft
 
+    # Thinking on at a reasoning effort: the server takes the effort template and the Gemma 4 reasoning parser
+    python competition/eval/eval_audit.py --dataset eval.jsonl --serve google/gemma-4-26B-A4B-it \
+        --reasoning_effort high --save_reasoning --seeds 0 1 2 --output_dir /outputs/eval/26b-high
+
 The dataset holds ``prompt``, ``answer`` (the audit label) and ``workspace`` columns (agent-docs/training-methods/
 async-grpo/environments/tasks/workspace-audit.md). ``--training_config`` grades under a training run's contract, as
 ``eval_env.py`` does. The sandbox of ``run_python_readonly`` defaults to ``local``, because bubblewrap cannot create
 namespaces inside a HuggingFace Job; on that backend a model's program can read the process environment, so run the
 eval with no secret in it.
 
+``--reasoning_effort`` sets the environment's level, which each request states and the effort template renders;
+``--thinking`` sends ``enable_thinking: true`` for a template that thinks only when asked (the E4B stock one). Either
+one makes ``--reasoning_parser`` default to ``gemma4`` and ``--max_tokens`` to 8192, and ``--reasoning_effort`` with
+``--serve`` makes ``--chat_template`` default to the Gemma 4 effort template.
+
+Every row of the dataset counts in every metric: an episode that ended with no grade (a generation error), or a row
+with no episode, scores as a failed verdict on its label, and ``ungraded_episodes`` counts them.
+
 Writes, under ``--output_dir``: ``seed<N>/trajectories.jsonl``, ``seed<N>/results.json``, ``seed<N>/metrics.json`` and
 ``summary.json`` (every seed, and the mean and standard deviation over seeds).
 """
 
 import argparse
+import dataclasses
 import json
 import math
 import os
@@ -33,15 +46,40 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 import httpx
 from openai import AsyncOpenAI
 
-from halo.entrypoints import generic_env_eval
+from halo.entrypoints import eval_contract, generic_env_eval
+from halo.environments.episodes.episode_keys import ANSWER_KEY
+from halo.environments.rollout_config import ENABLE_THINKING, VALID_REASONING_EFFORTS
+from halo.environments.tasks.audit.grading import AuditRewardConfig, grade_audit
 from halo.environments.tasks.audit.metrics import summarize_audit_grades
+from halo.environments.tasks.audit.snapshot import WorkspaceSnapshot
+from halo.environments.tasks.audit.verdict import parse_audit_label
+from halo.environments.tasks.audit.workspace_audit import AUDIT_GRADE_KEY
 from halo.inference.openai_client import build_openai_client
 from scripts.environments.inference import eval_env
-from scripts.environments.inference.report_audit_metrics import read_grade_records
+
+EFFORT_TEMPLATE = "jinja-templates/gemma4/gemma4-reasoning-effort.jinja"
+# Per-turn token cap when the model thinks, so a turn's reasoning is not cut before its tool call or verdict.
+THINKING_MAX_TOKENS = 8192
+# Printed first, in this order: the score beside the constant always-clean baseline, then detection and grounding.
+HEADLINE_METRICS = (
+    "mean_score",
+    "constant_always_clean_score",
+    "accuracy",
+    "constant_always_clean_accuracy",
+    "balanced_accuracy",
+    "p_flaw_auroc",
+    "recall",
+    "false_positive_rate",
+    "flawed_solve_rate",
+    "localized_flaw_recall",
+    "schema_valid_rate",
+    "ungraded_episodes",
+)
 
 
 class TimedTransport(httpx.AsyncHTTPTransport):
@@ -84,6 +122,55 @@ def eval_env_args(argv: list[str]) -> argparse.Namespace:
         sys.argv = saved
 
 
+def with_template_kwargs(build_rollout, template_kwargs: dict[str, Any]):
+    """``rollout_config_from_args`` with ``template_kwargs`` laid over the chat-template variables every request sends,
+    which eval_env.py sets only from a training config."""
+
+    def build(*args, **kwargs):
+        rollout = build_rollout(*args, **kwargs)
+        return dataclasses.replace(rollout, chat_template_kwargs={**rollout.chat_template_kwargs, **template_kwargs})
+
+    return build
+
+
+def failed_grade(answer: Any, reason: str) -> dict[str, Any]:
+    """The grade record of a row whose episode carries none: a missing verdict on the row's label, which scores 0."""
+    grade = grade_audit(
+        None,
+        parse_audit_label(answer),
+        WorkspaceSnapshot(files={}),
+        tool_calls=0,
+        turns=0,
+        generated_tokens=None,
+        config=AuditRewardConfig(),
+    )
+    return dataclasses.replace(grade, format_error=reason).to_record()
+
+
+def read_seed_records(trajectories: Path, answers: list[Any]) -> tuple[list[dict[str, Any]], int, dict[str, Any]]:
+    """One grade record per dataset row, in row order (an episode's ``index``), the count of rows that carried no grade,
+    and the reward knobs the episodes were graded under (the meta line's ``env_kwargs``)."""
+    grades: dict[int, dict | None] = {}
+    errors: dict[int, str | None] = {}
+    knobs: dict[str, Any] = {}
+    for line in trajectories.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if row.get("type") == "meta":
+            knobs = (row.get("env_kwargs") or {}).get("audit_reward") or {}
+        elif row.get("type") == "episode":
+            grades[row["index"]] = (row.get("info") or {}).get(AUDIT_GRADE_KEY)
+            errors[row["index"]] = row.get("generation_error")
+    records, ungraded = [], 0
+    for index, answer in enumerate(answers):
+        grade = grades.get(index)
+        if grade is None:
+            ungraded += 1
+            cause = errors.get(index) if index in grades else "the row has no episode in the trajectory file"
+            grade = failed_grade(answer, f"ungraded episode: {cause or 'no grade recorded'}")
+        records.append(grade)
+    return records, ungraded, knobs
+
+
 def percentile(values: list[float], fraction: float) -> float:
     if not values:
         return math.nan
@@ -114,7 +201,11 @@ def episode_telemetry(trajectories: Path) -> dict[str, float]:
 def run_seed(seed: int, options: argparse.Namespace, base_url: str, model: str, seed_dir: Path) -> dict[str, float]:
     seed_dir.mkdir(parents=True, exist_ok=True)
     trajectories = seed_dir / "trajectories.jsonl"
-    env_kwargs = {"sandbox_backend": options.sandbox_backend, **json.loads(options.env_kwargs)}
+    env_kwargs = {
+        "sandbox_backend": options.sandbox_backend,
+        **json.loads(options.env_kwargs),
+        **flag_env_kwargs(options),
+    }
     argv = [
         "--env_type",
         "workspace_audit",
@@ -149,16 +240,20 @@ def run_seed(seed: int, options: argparse.Namespace, base_url: str, model: str, 
         "--max_turns": options.max_turns,
     }
     argv += [item for flag, value in optional.items() if value is not None for item in (flag, str(value))]
+    if options.save_reasoning:
+        argv.append("--save_reasoning")
 
     latencies: list[float] = []
     generic_env_eval.build_openai_client = timed_client_factory(latencies)
+    eval_args = eval_env_args(argv)
     started = time.perf_counter()
-    generic_env_eval.run_generic_env_eval(eval_env_args(argv))
+    generic_env_eval.run_generic_env_eval(eval_args)
     wall = time.perf_counter() - started
 
-    records, ungraded = read_grade_records(str(trajectories))
+    answers = [example["context"].get(ANSWER_KEY) for example in generic_env_eval.build_column_examples(eval_args)]
+    records, ungraded, knobs = read_seed_records(trajectories, answers)
     metrics = {
-        **summarize_audit_grades(records),
+        **summarize_audit_grades(records, config=AuditRewardConfig(**knobs)),
         "ungraded_episodes": float(ungraded),
         **episode_telemetry(trajectories),
         "requests": float(len(latencies)),
@@ -169,6 +264,12 @@ def run_seed(seed: int, options: argparse.Namespace, base_url: str, model: str, 
     }
     (seed_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     return metrics
+
+
+def flag_env_kwargs(options: argparse.Namespace) -> dict[str, Any]:
+    """The environment options this script's flags own."""
+    owned = {"reasoning_effort": options.reasoning_effort, "carry_reasoning": options.carry_reasoning or None}
+    return {key: value for key, value in owned.items() if value is not None}
 
 
 def aggregate(per_seed: dict[int, dict[str, float]]) -> dict[str, dict[str, float]]:
@@ -225,6 +326,10 @@ def start_server(options: argparse.Namespace) -> tuple[subprocess.Popen, str, st
     else:
         command += ["--served-model-name", name]
     command += options.vllm_arg
+    if options.chat_template:
+        command += ["--chat-template", options.chat_template]
+    if options.reasoning_parser:
+        command += ["--reasoning-parser", options.reasoning_parser]
     print("[eval_audit] " + " ".join(command), flush=True)  # noqa: T201
     process = subprocess.Popen(command)
     base_url = f"http://localhost:{options.port}/v1"
@@ -256,11 +361,51 @@ def main() -> None:
     parser.add_argument("--max_turns", type=int, default=None)
     parser.add_argument("--sandbox_backend", default="local")
     parser.add_argument("--env_kwargs", default="{}", help="JSON merged into the environment config.")
+    parser.add_argument(
+        "--reasoning_effort",
+        choices=VALID_REASONING_EFFORTS,
+        default=None,
+        help="The environment's reasoning effort, stated in every request (default: none).",
+    )
+    parser.add_argument(
+        "--thinking", action="store_true", help="Send enable_thinking: true with every request's template variables."
+    )
+    parser.add_argument(
+        "--carry_reasoning",
+        action="store_true",
+        help="Send each turn's reasoning back in the next request; the served template must render it.",
+    )
+    parser.add_argument(
+        "--save_reasoning", action="store_true", help="Keep each turn's reasoning in the trajectory files."
+    )
+    parser.add_argument(
+        "--chat_template",
+        default=None,
+        help=f"Chat template file for --serve (default with --reasoning_effort: {EFFORT_TEMPLATE}).",
+    )
+    parser.add_argument(
+        "--reasoning_parser",
+        default=None,
+        help="vLLM reasoning parser for --serve (default with --thinking or --reasoning_effort: gemma4).",
+    )
     options = parser.parse_args()
     if (options.base_url is None) == (options.serve is None):
         raise SystemExit("pass exactly one of --base_url and --serve")
     if options.base_url is not None and options.model is None:
         raise SystemExit("--base_url needs --model")
+    owned = sorted(set(json.loads(options.env_kwargs)) & {"reasoning_effort", "carry_reasoning"})
+    if owned:
+        raise SystemExit(f"set {owned} with their flags, not --env_kwargs, which would override them")
+    thinks = options.thinking or options.reasoning_effort is not None
+    if thinks:
+        options.reasoning_parser = options.reasoning_parser or "gemma4"
+        options.max_tokens = options.max_tokens or THINKING_MAX_TOKENS
+    if options.reasoning_effort is not None and options.serve is not None:
+        options.chat_template = options.chat_template or EFFORT_TEMPLATE
+    template_kwargs = {ENABLE_THINKING: True} if options.thinking else {}
+    generic_env_eval.rollout_config_from_args = with_template_kwargs(
+        eval_contract.rollout_config_from_args, template_kwargs
+    )
 
     output_dir = Path(options.output_dir)
     server = None
@@ -282,6 +427,9 @@ def main() -> None:
         "adapter": options.adapter,
         "dataset": options.dataset,
         "seeds": options.seeds,
+        "reasoning_effort": options.reasoning_effort,
+        "thinking": thinks,
+        "max_tokens": options.max_tokens,
         "per_seed": per_seed,
         "aggregate": aggregate(per_seed),
         "overlay": json.loads(Path(".halo-overlay.json").read_text())
@@ -289,8 +437,12 @@ def main() -> None:
         else None,
     }
     (output_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    for name, value in summary["aggregate"].items():
-        print(f"{name:28s} {value['mean']:.4f} ± {value['std']:.4f}  (seeds: {value['seeds']:.0f})")  # noqa: T201
+    lines = {
+        name: f"{name:30s} {value['mean']:.4f} ± {value['std']:.4f}  (seeds: {value['seeds']:.0f})"
+        for name, value in summary["aggregate"].items()
+    }
+    print("\n".join(lines[name] for name in HEADLINE_METRICS if name in lines) + "\n")  # noqa: T201
+    print("\n".join(line for name, line in lines.items() if name not in HEADLINE_METRICS))  # noqa: T201
 
 
 if __name__ == "__main__":

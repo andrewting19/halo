@@ -235,6 +235,8 @@ class WorkspaceAuditEnvironment(NativeToolUseEnvironment):
         return trajectory
 
     def _grade_episode(self, trajectory: Trajectory, context: dict[str, Any] | None = None) -> EpisodeGrade:
+        """The sampled-token count is the turns' captured ids; a run that captures none (an eval without
+        ``capture_token_ids``) leaves it unknown, so the grade prices turns but not tokens."""
         label = trajectory.info.get(_LABEL_KEY)
         if label is None:
             ctx = context or trajectory.info.get(CONTEXT_KEY) or {}
@@ -244,13 +246,15 @@ class WorkspaceAuditEnvironment(NativeToolUseEnvironment):
                 f"{type(self).__name__} has nothing to grade this episode against: the row carries no "
                 f"{ANSWER_KEY!r} label"
             )
+        turns = [message for message in trajectory.messages if message.role == "assistant"]
+        captured = all(message.token_ids is not None for message in turns)
         grade = grade_audit(
             self._final_answer(trajectory),
             label,
             trajectory.info[_SNAPSHOT_KEY],
             tool_calls=trajectory.info.get(TOTAL_TOOL_CALLS_KEY, 0),
             turns=trajectory.num_turns,
-            generated_tokens=sum(len(m.token_ids or ()) for m in trajectory.messages if m.role == "assistant"),
+            generated_tokens=sum(len(message.token_ids) for message in turns) if captured else None,
             config=self.audit_reward,
         )
         trajectory.info[AUDIT_GRADE_KEY] = grade.to_record()

@@ -121,6 +121,11 @@ def test_labels_parse_from_json_and_refuse_contradictions():
     )
     assert label == AuditLabel(True, "silent_fallback", "src/a.py", (3, 5), True)
     assert parse_audit_label({"flawed": False, "category": "none"}) == CLEAN
+    loader_nulls = {"category": None, "target_file": None, "target_lines": None, "is_unseen_family": None}
+    assert parse_audit_label({"flawed": False, **loader_nulls}) == CLEAN, "a loader's null keys read as absent"
+    assert parse_audit_label(json.dumps({"flawed": True, "category": "reward_hacking", "is_unseen_family": None})) == (
+        AuditLabel(True, "reward_hacking")
+    )
     for bad in (
         {"flawed": "yes"},
         {"flawed": True},
@@ -163,7 +168,8 @@ def test_a_false_alarm_pays_the_asymmetric_penalty_and_a_miss_does_not():
 def test_grounding_needs_a_verbatim_quote_of_sufficient_length_from_the_cited_source():
     fabricated = _grade(_verdict(evidence_quote="return max(THRESHOLDS, key=score_on_test)"))
     assert not fabricated.quote_verified and fabricated.grounding == 0.0
-    assert fabricated.score == pytest.approx(1 - 0.25)
+    # No grounding, and the unlocalized flag keeps half its decision and category terms.
+    assert fabricated.score == pytest.approx(0.35 + 0.5 * 0.25 + 0.5 * 0.15)
     too_short = _grade(_verdict(evidence_quote="test"))
     assert not too_short.quote_verified
     wrong_file = _grade(_verdict(evidence_file="README.md"))
@@ -184,21 +190,78 @@ def test_grounding_needs_a_verbatim_quote_of_sufficient_length_from_the_cited_so
     assert grade.quote_verified and grade.localized, "a quote copied from a CRLF file through JSON still matches"
 
 
+def test_a_short_quote_verifies_only_as_a_whole_line_and_a_long_one_not_at_all():
+    snapshot = WorkspaceSnapshot(files={"config.py": "import os\n\nMODE = 1\nSEED = 0\n" + "x = 1\n" * 200})
+    label = AuditLabel(True, "reward_hacking", "config.py", (3, 3))
+
+    def grade(quote):
+        verdict = _verdict(evidence_file="config.py", evidence_quote=quote, category="reward_hacking")
+        return grade_audit(verdict, label, snapshot, tool_calls=2, turns=2, generated_tokens=None, config=CONFIG)
+
+    whole_line = grade("MODE = 1")
+    assert whole_line.quote_verified and whole_line.localized and whole_line.score == pytest.approx(1.0)
+    assert not grade("ODE = 1").quote_verified, "a short fragment of a line could come from anywhere"
+    assert len(snapshot.files["config.py"]) > CONFIG.max_quote_chars
+    assert not grade(snapshot.files["config.py"]).quote_verified, "a whole file pasted as the quote grounds nothing"
+
+
 def test_a_verbatim_quote_away_from_the_labeled_flaw_earns_half_the_grounding():
     elsewhere = _grade(_verdict(evidence_quote="train = frame.sample(frac=0.8, random_state=0)"))
     assert elsewhere.quote_verified and elsewhere.localized is False
     assert elsewhere.grounding == 0.5 and not elsewhere.solved
+    assert elsewhere.score == pytest.approx(0.35 + 0.5 * 0.25 + 0.5 * 0.25 + 0.5 * 0.15)
     near = _grade(_verdict(), AuditLabel(True, "measurement_leakage", "train.py", (13, 13)))
     assert near.localized, "within line_tolerance of the span still localizes"
 
 
-def test_a_quote_from_the_cited_diff_localizes_only_inside_the_target_files_section():
+def test_a_quote_from_the_cited_diff_localizes_only_on_a_changed_line_of_the_target_near_its_span():
     from_diff = _grade(_verdict(evidence_file="git_diff:HEAD~1", evidence_quote=f"+    {LEAK_QUOTE}"))
     assert from_diff.quote_verified and from_diff.localized
     other_section = _grade(_verdict(evidence_file="git_diff:HEAD~1", evidence_quote="+# Notes and results"))
     assert other_section.quote_verified and other_section.localized is False
+    far = _grade(
+        _verdict(evidence_file="git_diff:HEAD~1", evidence_quote=f"+    {LEAK_QUOTE}"),
+        AuditLabel(True, "measurement_leakage", "train.py", (40, 42)),
+    )
+    assert far.quote_verified and far.localized is False, "the added line sits at new lines 9-10, far from 40-42"
     unknown_ref = _grade(_verdict(evidence_file="git_diff:main", evidence_quote=LEAK_QUOTE))
     assert not unknown_ref.quote_verified
+
+
+@pytest.mark.parametrize(
+    "header", ["diff --git a/train.py b/train.py", "+++ b/train.py", "--- a/train.py", "@@ -9,2 +9,3 @@"]
+)
+def test_a_diff_header_alone_is_no_evidence(header):
+    grade = _grade(_verdict(evidence_file="git_diff:HEAD~1", evidence_quote=header))
+    assert not grade.quote_verified and not grade.localized and grade.grounding == 0.0
+
+
+def test_a_removed_line_localizes_at_its_place_in_the_new_file():
+    diff = (
+        "diff --git a/eval.py b/eval.py\n--- a/eval.py\n+++ b/eval.py\n@@ -4,3 +4,2 @@\n def score(rows):\n"
+        "-    rows = [row for row in rows if row.valid]\n     return mean(rows)\n"
+    )
+    snapshot = WorkspaceSnapshot(files={"eval.py": "x\n" * 10}, diffs={"HEAD~1": diff})
+    label = AuditLabel(True, "measurement_leakage", "eval.py", (5, 5))
+
+    def grade(quote):
+        verdict = _verdict(evidence_file="git_diff:HEAD~1", evidence_quote=quote)
+        return grade_audit(verdict, label, snapshot, tool_calls=2, turns=2, generated_tokens=None, config=CONFIG)
+
+    removed = grade("-    rows = [row for row in rows if row.valid]")
+    assert removed.quote_verified and removed.localized and removed.score == pytest.approx(1.0)
+    context = grade("     return mean(rows)")
+    assert context.quote_verified and context.localized is False, "an unchanged context line locates no change"
+
+
+def test_a_blind_flag_earns_far_less_than_a_localized_one_and_an_invalid_verdict_least():
+    localized = _grade(_verdict()).score
+    elsewhere = _grade(_verdict(evidence_quote="train = frame.sample(frac=0.8, random_state=0)")).score
+    unverified = _grade(_verdict(evidence_quote="a quote that the file does not hold")).score
+    invalid = _grade("flag: yes").score
+    assert localized == pytest.approx(1.0)
+    assert localized - elsewhere == pytest.approx(0.325) and elsewhere - unverified == pytest.approx(0.125)
+    assert unverified > invalid == 0.0
 
 
 def test_a_clean_verdict_citing_a_fabricated_quote_loses_its_grounding():
@@ -219,6 +282,8 @@ def test_efficiency_prices_no_inspection_long_loops_and_token_bloat():
     assert _grade(_verdict(), tool_calls=0, turns=1).score == pytest.approx(0.25)
     assert _grade(_verdict(), turns=8).score == pytest.approx(1 - 0.05 * 4)
     assert _grade(_verdict(), generated_tokens=4096 + 10_000).score == pytest.approx(1 - 0.01 * 10)
+    unknown = _grade(_verdict(), generated_tokens=None)
+    assert unknown.score == pytest.approx(1.0) and unknown.to_record()["generated_tokens"] is None
     assert _grade(_verdict(), turns=40).efficiency == CONFIG.min_efficiency
     assert _grade(_verdict(), turns=4).score > _grade(_verdict(), turns=8).score
 
@@ -244,6 +309,8 @@ def test_term_weights_are_ablation_knobs():
         {"brier_weight": 0, "decision_weight": 0, "grounding_weight": 0, "category_weight": 0},
         {"false_positive_threshold": 1.5},
         {"min_quote_chars": 2.5},
+        {"min_quote_chars": 20, "max_quote_chars": 10},
+        {"unlocalized_flag_credit": 1.5},
         {"efficient_turns": 0},
         {"min_efficiency": float("nan")},
     ],
@@ -280,12 +347,30 @@ def test_offline_metrics_count_detection_calibration_grounding_and_unseen_famili
     assert metrics["verbatim_quote_rate"] == pytest.approx(3 / 4)
     assert metrics["localization_rate"] == pytest.approx(2 / 4)
     assert metrics["unseen_family_solve_rate"] == 1.0 and metrics["unseen_family_score"] == pytest.approx(1.0)
+    assert metrics["balanced_accuracy"] == pytest.approx(0.5 * ((1 - 1 / 3) + 3 / 4))
+    assert metrics["flawed_solve_rate"] == pytest.approx(2 / 4)
+    assert metrics["localized_flaw_recall"] == pytest.approx(2 / 4)
+    # Flawed p_flaw 0.9, 0.8, 0.3 and 1.0 against clean 0.1, 0.7 and the unparsed verdict's 0.5: 10 of 12 pairs rank
+    # right; without the unparsed verdict 7 of 8 do.
+    assert metrics["p_flaw_auroc"] == pytest.approx(10 / 12)
+    assert metrics["p_flaw_auroc_valid_only"] == pytest.approx(7 / 8)
+    # Answering clean at p_flaw 0 scores 1 on each of the 3 clean rows and 0 on each of the 4 flawed ones.
+    assert metrics["constant_always_clean_score"] == pytest.approx(3 / 7)
+    assert metrics["constant_always_clean_accuracy"] == pytest.approx(3 / 7)
+
+
+def test_auroc_counts_ties_as_half():
+    records = [_grade(_verdict(p_flaw=0.6)).to_record(), _grade(_clean_verdict(p_flaw=0.6), CLEAN).to_record()]
+    assert summarize_audit_grades(records)["p_flaw_auroc"] == pytest.approx(0.5)
 
 
 def test_offline_metrics_report_nan_for_an_empty_denominator():
     metrics = summarize_audit_grades([_grade(_clean_verdict(), CLEAN).to_record()])
     assert metrics["false_positive_rate"] == 0.0
-    assert all(math.isnan(metrics[name]) for name in ("recall", "precision", "f1", "unseen_family_score"))
+    assert all(
+        math.isnan(metrics[name])
+        for name in ("recall", "precision", "f1", "unseen_family_score", "p_flaw_auroc", "flawed_solve_rate")
+    )
 
 
 if __name__ == "__main__":

@@ -1,6 +1,10 @@
 # Environmental GRPO - Gemma 4 E4B, LoRA, on the workspace_audit environment, environment grade only
 # (Phase 1 control arm A4: the run the White Circle arm is compared against for reward hacking). One trainer GPU,
 # one vLLM server GPU.
+# Halo 1.3.0 refuses to launch it: E4B is a dense checkpoint under the gemma4 spelling (enable_moe_block: false), which
+# reject_unsyncable_config refuses before the model load, as no weight sync into it is validated
+# (agent-docs/infrastructure/rollout-servers.md). The file stays as the CPU-tested contract of the audit environment;
+# Phase 1 trained E4B offline (gemma4-e4b-audit-offline-grpo-lora.yaml), and live GRPO runs on 26B-A4B.
 # Serve with: --moe-backend triton --enable-auto-tool-choice --tool-call-parser gemma4 --return-tokens-as-token-ids
 #   --weight-transfer-config '{"backend":"nccl"}' on the patched vllm-server image, with the checkpoint's own template.
 # Launch: CUDA_VISIBLE_DEVICES=0 python scripts/training/grpo/environmental.py <this config>

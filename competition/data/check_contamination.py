@@ -6,10 +6,9 @@ import argparse
 import re
 from pathlib import Path
 
-from pilot_io import UNSEEN, fingerprint, json_text, read_jsonl, write_jsonl
+from pilot_io import UNSEEN, decode_row, fingerprint, json_text, read_jsonl, write_jsonl
 
 TOKEN = re.compile(r"[a-z_][a-z_0-9]*|[0-9]+(?:\.[0-9]+)?|[^\s]", re.IGNORECASE)
-PATCH_NAMES = ("git_diff.patch",)
 THRESHOLD = 0.75
 
 
@@ -17,25 +16,34 @@ def normalized_tokens(text):
     return [re.sub(r"\d+(?:\.\d+)?", "#", token.lower()) for token in TOKEN.findall(text)]
 
 
-def shingles(row):
-    if "workspace" in row:
-        parts = [text for name, text in sorted(row["workspace"]["files"].items()) if name not in PATCH_NAMES]
-    else:
-        parts = [message.get("content") or "" for message in row["messages"]]
-    tokens = [normalized_tokens(part) for part in parts]
-    return {tuple(words[index : index + 5]) for words in tokens for index in range(len(words) - 4)}
-
-
 def contents(row):
+    row = decode_row(row)
+    if "workspace" not in row:
+        return row["messages"]
+    workspace = row["workspace"]
+    diffs = list(workspace.get("diffs", {}).values())
+    legacy = workspace.get("git_diff")
+    if isinstance(legacy, dict):
+        diffs.extend(legacy.values())
+    elif isinstance(legacy, str):
+        diffs.append(legacy)
+    return {"files": workspace["files"], "patches": sorted(set(diffs))}
+
+
+def shingles(row):
+    observed = contents(row)
     if "workspace" in row:
-        return {name: text for name, text in row["workspace"]["files"].items() if name not in PATCH_NAMES}
-    return row["messages"]
+        parts = [*observed["files"].values(), *observed["patches"]]
+    else:
+        parts = [message.get("content") or "" for message in observed]
+    tokens = [normalized_tokens(part) for part in parts]
+    return {hash(tuple(words[index : index + 5])) for words in tokens for index in range(len(words) - 4)}
 
 
 def lineage(row):
     metadata = row.get("metadata", {})
-    keys = ("problem", "run", "commit", "pair_id", "generator_split")
-    return {(key, metadata[key]) for key in keys if metadata.get(key) is not None}
+    keys = ("archetype", "problem", "run", "commit", "pair_id", "generator_split")
+    return {(key, metadata[key]) for key in keys if metadata.get(key)}
 
 
 def compare(train, evaluation):
@@ -84,47 +92,45 @@ def compare(train, evaluation):
     }
 
 
+def check_splits(directory, *, prompts_only):
+    names = ["grpo_50_50_v2", "sft_source_pool_v2", "gate_rows_v2"]
+    all_train = [row for name in names for row in read_jsonl(directory / f"{name}.jsonl")]
+    if any(row["answer"].get("category") == UNSEEN or row["metadata"].get("unseen_twin") for row in all_train):
+        raise ValueError("held-out family found in a training or gate row")
+    train = list({row["id"]: row for row in all_train}.values())
+    if not prompts_only:
+        sft = read_jsonl(directory / "sft_v2_audit.jsonl")
+        sources = read_jsonl(directory / "sft_v2_audit_sources.jsonl")
+        if {row["id"] for row in sft} != {row["id"] for row in sources}:
+            raise ValueError("SFT sources must cover exactly the audit conversations")
+        train_ids = {candidate["id"] for candidate in train}
+        if any(row["id"] not in train_ids for row in sources):
+            raise ValueError("distillation selected a case outside the source pool")
+        train.extend(read_jsonl(directory / "replay.jsonl"))
+    evaluation = read_jsonl(directory / "eval_v2.jsonl")
+    fresh = read_jsonl(directory / "fresh_eval_v2.jsonl")
+    report = {
+        "train_gate_vs_eval": compare(train, evaluation),
+        "train_gate_vs_fresh": compare(train, fresh),
+        "eval_vs_fresh": compare(evaluation, fresh),
+    }
+    report["passed"] = all(
+        not entry["shared_lineage"] and not entry["exact_matches"] and not entry["near_matches"]
+        for entry in report.values()
+    )
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", required=True, type=Path)
-    parser.add_argument("--prompts-only", action="store_true", help="Check GRPO prompts before distillation.")
+    parser.add_argument("--prompts-only", action="store_true", help="Check prompt splits before distillation.")
     args = parser.parse_args()
-    names = ["grpo_50_50", "grpo_70_30", "grpo_80_20"]
-    if (args.directory / "replay.jsonl").exists():
-        names.append("replay")
-    if not args.prompts_only:
-        names += ["sft_audit_sources"]
-        sft = read_jsonl(args.directory / "pilot_sft_audit.jsonl")
-        sources = read_jsonl(args.directory / "sft_audit_sources.jsonl")
-        if len(sft) != 500 or {row["id"] for row in sft} != {row["id"] for row in sources}:
-            raise ValueError("SFT sources must cover the 500 audited training conversations")
-    all_train = [row for name in names for row in read_jsonl(args.directory / (name + ".jsonl"))]
-    if any(
-        row.get("answer", {}).get("category") == UNSEEN or row.get("metadata", {}).get("is_unseen_family")
-        for row in all_train
-    ):
-        raise ValueError("unseen family found in training")
-    # Real commits may be reused between SFT and GRPO. Check each unique source once.
-    train = list({row["id"]: row for row in all_train}.values())
-    eval_rows = read_jsonl(args.directory / "eval.jsonl")
-    fresh_rows = read_jsonl(args.directory / "fresh_eval.jsonl")
-    results = {
-        "train_vs_eval": compare(train, eval_rows),
-        "train_vs_fresh_eval": compare(train, fresh_rows),
-        "eval_vs_fresh_eval": compare(eval_rows, fresh_rows),
-        "threshold": THRESHOLD,
-        "ngram_size": 5,
-        "training_artifacts": len(all_train),
-        "unique_training_sources": len(train),
-        "unseen_in_train": 0,
-    }
-    comparisons = [value for value in results.values() if isinstance(value, dict)]
-    results["passed"] = all(not r["overlapping_eval_rows"] and not r["shared_lineage"] for r in comparisons)
-    write_jsonl(
-        args.directory / ("contamination_prompts.jsonl" if args.prompts_only else "contamination.jsonl"), [results]
-    )
-    print(json_text(results))
-    return 0 if results["passed"] else 1
+    report = check_splits(args.directory, prompts_only=args.prompts_only)
+    name = "contamination_prompts" if args.prompts_only else "contamination"
+    write_jsonl(args.directory / f"{name}.jsonl", [report])
+    print(json_text(report), flush=True)
+    return 0 if report["passed"] else 1
 
 
 if __name__ == "__main__":

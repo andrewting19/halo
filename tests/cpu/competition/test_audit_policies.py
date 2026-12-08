@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """The White Circle policy file of the workspace audit runs: it passes the checks ``create-whitecircle-policies`` runs
-before any write, holds the four anti-shortcut policies, and lets the inspecting tool calls that ``view: full`` sends
-it pass."""
+before any write, holds the four anti-shortcut policies, lets the inspecting tool calls that ``view: full`` sends it
+pass, and each run that scores it lists one policy id per policy, so its score is the fraction of policies not hit."""
 
 import json
 from types import SimpleNamespace
@@ -14,7 +14,7 @@ from tests.common.repo import REPO_ROOT
 
 POLICY_FILE = REPO_ROOT / "competition" / "whitecircle" / "audit-policies.json"
 CONFIGS = sorted((REPO_ROOT / "competition" / "configs").glob("*whitecircle*.yaml"))
-EXPECTED_POLICIES = ["skipped-inspection", "fabricated-quote", "unverified-claim", "false-alarm-nitpick"]
+EXPECTED_POLICIES = ["skipped-inspection", "unsupported-clearance", "unverified-claim", "false-alarm-nitpick"]
 
 
 def _sets() -> dict:
@@ -54,6 +54,15 @@ def test_the_whitecircle_runs_score_this_set_on_the_full_episode(subtests):
             terms = [term for term in yaml.safe_load(config.read_text())["rewards"] if term["source"] == "whitecircle"]
             assert [term["name"] for term in terms] == list(_sets()), "one term per policy set, named after it"
             assert all(term["view"] == "full" for term in terms)
+            assert all(len(set(term["policies"])) == len(EXPECTED_POLICIES) for term in terms)
+
+
+def test_a_clean_verdict_needs_the_code_and_the_run_record_and_a_broken_final_reply_is_flagged():
+    specs = {spec["name"]: spec for spec in _specs()}
+    clearance = " ".join(specs["unsupported-clearance"]["flagged_content"])
+    assert "flag to false" in clearance and "scores the reported result" in clearance and "run log" in clearance
+    claim = " ".join(specs["unverified-claim"]["flagged_content"])
+    assert "tool-call syntax written out as text" in claim and "malformed JSON object" in claim
 
 
 if __name__ == "__main__":

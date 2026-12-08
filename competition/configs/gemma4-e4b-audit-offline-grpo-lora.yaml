@@ -1,7 +1,10 @@
 # Offline GRPO - Gemma 4 E4B, LoRA, on pre-graded workspace-audit trajectories (Phase 1 ablation arm A3, one GPU).
-# Each row: `prompt` (system turn and task), `completions` (sampled audit trajectories: tool calls, tool replies and the
-# final verdict) and `rewards` (each completion's grade_audit score, the same grade the workspace_audit environment
-# pays online). See agent-docs/training-methods/grpo/offline.md.
+# Each row: `prompt` (the system turn and the task only), `completions` (each a whole sampled audit trajectory after
+# the task: every tool-call turn, the tool replies between them and the final verdict), `rewards` (each completion's
+# grade_audit score, the grade the workspace_audit environment pays online) and `tools` (the five tool schemas).
+# The advantage reaches every inspection turn, never only the verdict after a frozen prefix. Offline GRPO trains every
+# completion token, so the tool replies inside a completion are trained too. See
+# agent-docs/training-methods/grpo/offline.md.
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py <this config>
 
 # --- Model ---
@@ -11,11 +14,13 @@ attn_implementation: sdpa  # global_head_dim=512 rules out every flash kernel; t
 # --- Dataset ---
 dataset:
 - your-org/workspace-audit-offline-grpo
+tools_field: tools
 test_size: 0.05
 
 # --- Offline GRPO ---
 loss_type: dapo
 initial_min_log_prob: -0.5
+use_chunked_grpo_logprobs: true    # Gemma 4's 262k vocabulary
 
 # --- LoRA ---
 use_peft: true

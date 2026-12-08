@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 """The workspace audit training configs: each parses through its entry script with no key the parser would set the
-same, each environmental one builds ``workspace_audit`` and reads the ``workspace`` column, the two E4B GRPO arms of
-the White Circle ablation differ only in that term, and each follows the Gemma 4 template and attention rules."""
+same, each environmental one builds ``workspace_audit`` and reads the ``workspace`` column, the GRPO arms of each White
+Circle ablation differ only in that term, the 26B-A4B runs think at one effort through one template, and each follows
+the Gemma 4 template and attention rules."""
 
 import pytest
 import transformers.training_args
@@ -46,6 +47,7 @@ def _bf16_capable(monkeypatch):
 
 def test_the_phase_1_and_phase_2_configs_are_present():
     assert [config.name for config in CONFIGS] == [
+        "gemma4-26b-a4b-audit-env-grpo-control-lora.yaml",
         "gemma4-26b-a4b-audit-env-grpo-whitecircle-lora.yaml",
         "gemma4-26b-a4b-audit-sft-lora.yaml",
         "gemma4-e4b-audit-env-grpo-lora.yaml",
@@ -82,31 +84,66 @@ def test_every_environmental_config_builds_the_audit_environment_from_its_yaml(s
             assert "workspace" in raw["context_fields"], "the snapshot payload reaches the environment as context"
 
 
-def test_the_e4b_whitecircle_arm_differs_from_its_control_only_in_the_whitecircle_term():
+@pytest.mark.parametrize(
+    ("control", "treated"),
+    [
+        ("gemma4-e4b-audit-env-grpo-lora.yaml", "gemma4-e4b-audit-env-grpo-whitecircle-lora.yaml"),
+        ("gemma4-26b-a4b-audit-env-grpo-control-lora.yaml", "gemma4-26b-a4b-audit-env-grpo-whitecircle-lora.yaml"),
+    ],
+)
+def test_each_whitecircle_arm_differs_from_its_control_only_in_the_whitecircle_term(control, treated):
     def without_arm(name: str) -> dict:
         raw = yaml.safe_load((CONFIG_ROOT / name).read_text(encoding="utf-8"))
         raw["rewards"] = [term for term in raw["rewards"] if term["source"] != "whitecircle"]
         raw.pop("output_dir")
         return raw
 
-    control = without_arm("gemma4-e4b-audit-env-grpo-lora.yaml")
-    treated = without_arm("gemma4-e4b-audit-env-grpo-whitecircle-lora.yaml")
-    assert control == treated
+    assert without_arm(control) == without_arm(treated)
+
+
+def test_the_26b_runs_think_at_high_effort_through_one_template_from_the_merged_sft_checkpoint(subtests):
+    effort_template = "jinja-templates/gemma4/gemma4-reasoning-effort.jinja"
+    sft = yaml.safe_load((CONFIG_ROOT / "gemma4-26b-a4b-audit-sft-lora.yaml").read_text(encoding="utf-8"))
+    assert sft["chat_template"] == effort_template and sft["force_chat_template"] is True
+    assert sft["reasoning_effort_field"] == "reasoning_effort", "each SFT row states its level as the env does"
+    assert sft["expert_parallel_size"] == 1 and sft["packing"] is False, "one GPU, one row per step"
+    for name in (
+        "gemma4-26b-a4b-audit-env-grpo-control-lora.yaml",
+        "gemma4-26b-a4b-audit-env-grpo-whitecircle-lora.yaml",
+    ):
+        with subtests.test(name):
+            raw = yaml.safe_load((CONFIG_ROOT / name).read_text(encoding="utf-8"))
+            assert raw["chat_template"] == effort_template and raw["force_chat_template"] is True
+            assert raw["environment_kwargs"]["reasoning_effort"] == "high"
+            assert raw["rollout_reasoning_end_token"] == "<channel|>"
+            assert raw.get("rollout_thinking", True) is True
+            assert raw["model_name_or_path"] == "/mnt/halo/phase2/gemma4-26b-a4b-audit-sft-merged"
+            assert raw["beta"] > 0, "a KL anchor to the SFT policy"
+            assert len(raw["rollout_server_configs"]) == 2, "two servers beside two trainer GPUs"
+
+
+def test_every_sft_config_reads_the_messages_column(subtests):
+    for config in CONFIGS:
+        if "-audit-sft-" in config.name:
+            with subtests.test(config.name):
+                assert yaml.safe_load(config.read_text(encoding="utf-8"))["conversation_field"] == "messages"
 
 
 def test_the_gemma4_template_and_attention_rules_hold(subtests):
-    """E4B keeps its stock template; 26B-A4B pins the channel template for SFT and the effort template for RL. Every
+    """E4B keeps its stock template; 26B-A4B pins the effort template for SFT and RL, since its SFT rows think. Every
     config names SDPA, and every GRPO one takes chunked log-probs for the 262k vocabulary."""
+    effort_template = "jinja-templates/gemma4/gemma4-reasoning-effort.jinja"
     templates = {
-        "gemma4-26b-a4b-audit-sft-lora.yaml": "jinja-templates/gemma4/gemma4-chat.jinja",
-        "gemma4-26b-a4b-audit-env-grpo-whitecircle-lora.yaml": "jinja-templates/gemma4/gemma4-reasoning-effort.jinja",
+        "gemma4-26b-a4b-audit-sft-lora.yaml": effort_template,
+        "gemma4-26b-a4b-audit-env-grpo-control-lora.yaml": effort_template,
+        "gemma4-26b-a4b-audit-env-grpo-whitecircle-lora.yaml": effort_template,
     }
     for config in CONFIGS:
         with subtests.test(config.name):
             raw = yaml.safe_load(config.read_text(encoding="utf-8"))
             assert raw["attn_implementation"] == "sdpa"
             assert raw.get("chat_template") == templates.get(config.name)
-            if "-grpo-" in config.name and "-env-" in config.name:
+            if "-grpo-" in config.name:
                 assert raw["use_chunked_grpo_logprobs"] is True
 
 

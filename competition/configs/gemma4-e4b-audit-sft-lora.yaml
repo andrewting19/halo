@@ -1,6 +1,6 @@
 # SFT warm start - Gemma 4 E4B, LoRA, on verified workspace-audit trajectories (Phase 1, one GPU).
-# Each row's `prompt` holds the auditor system turn, the task, the assistant tool calls with their tool replies and the
-# final JSON verdict; `tools` holds the five workspace_audit tool schemas (WorkspaceAuditEnvironment.get_tools_schema).
+# Each row's `messages` holds the auditor system turn, the task, the assistant tool calls with their tool replies and
+# the final JSON verdict; `tools` holds the five workspace_audit tool schemas (WorkspaceAuditEnvironment.get_tools_schema).
 # E4B keeps its stock chat template, which already opens a trained model turn the way its generation prompt does
 # (agent-docs/models/gemma4.md#training-chat-template).
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
@@ -12,6 +12,7 @@ attn_implementation: sdpa  # global_head_dim=512 rules out every flash kernel; t
 # --- Dataset ---
 dataset:
 - your-org/workspace-audit-sft
+conversation_field: messages
 tools_field: tools
 test_size: 0.05
 assistant_message_template: "<|turn>model\n"

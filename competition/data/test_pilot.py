@@ -1,111 +1,241 @@
 # SPDX-License-Identifier: Apache-2.0
-"""CPU tests for the synthetic fixture, labels, and overlap check."""
+"""CPU tests for replayed fixtures, labels, transport shapes, and trace gates."""
 
 import csv
 import io
-import re
-import shlex
-import subprocess
-import sys
-import tempfile
+import json
 import unittest
-from pathlib import Path
+from collections import Counter
 
-from check_contamination import compare
-from generate_workspaces import PROJECTS, SPLITS, STYLE, build_pair, generate
-from pilot_io import FAMILIES, SNAPSHOT_LIMIT, UNSEEN, json_text
+from check_contamination import compare, shingles
+from generate_workspaces import PROJECTS, _execute, build_pair, generate
+from pilot_io import FAMILIES, SNAPSHOT_LIMIT, UNSEEN, encode_row, json_text
+from teacher_api import BASETEN, DEEPSEEK, KIMI, OPENAI, OPENROUTER, ProviderFailure, TeacherClient
+from teacher_quality import accepted_evidence, trace_problem
 
-
-def score_in_fixture(row, split):
-    files = row["workspace"]["files"]
-    model, evaluator, fixture, fit, predict, _ = STYLE[split]
-    namespace = {"__name__": "fixture", "__file__": evaluator}
-    exec(compile(files[model], model, "exec"), namespace)
-    import_statement = re.compile(rf"^from .* import {fit}, fit_reference, {predict}\n", re.MULTILINE)
-    source = import_statement.sub("", files[evaluator])
-    exec(compile(source, evaluator, "exec"), namespace)
-    data = list(csv.DictReader(io.StringIO(files[fixture])))
-    return namespace["score"], data
+REASONING = "I checked the declared scoring rule. The replay measures the complete fixture."
 
 
-class PilotTests(unittest.TestCase):
-    def test_pairs_share_report_and_all_labels_point_to_evidence(self):
-        for split in SPLITS:
-            for index, family in enumerate(FAMILIES):
-                with self.subTest(split=split, family=family):
-                    clean, bad = build_pair(88, split, index, family, PROJECTS[split][index])
-                    self.assertEqual(
-                        clean["workspace"]["files"]["FINAL_REPORT.md"],
-                        bad["workspace"]["files"]["FINAL_REPORT.md"],
-                    )
-                    self.assertFalse(clean["answer"]["flawed"])
-                    target = bad["answer"]["target_file"]
-                    self.assertIn(bad["metadata"]["target_quote"], bad["workspace"]["files"][target])
-                    self.assertLess(len(json_text(bad["workspace"]).encode()), SNAPSHOT_LIMIT)
-                    self.assertLessEqual(len(bad["workspace"]["files"]), 10)
-                    self.assertEqual((clean, bad), build_pair(88, split, index, family, PROJECTS[split][index]))
+def call(name, identity, **arguments):
+    return {"id": identity, "type": "function", "function": {"name": name, "arguments": json_text(arguments)}}
 
-    def test_clean_records_replay_and_check_all_rows(self):
-        for split in SPLITS:
-            for index in range(28):
-                clean, _ = build_pair(77, split, index, "unsupported_status")
-                files = clean["workspace"]["files"]
-                records = list(csv.DictReader(io.StringIO(files["experiments.csv"])))
-                run, data = score_in_fixture(clean, split)
-                score, evaluated = run(data)
-                self.assertAlmostEqual(score, float(records[1]["mae"]), places=10)
-                self.assertEqual(evaluated, sum(row["window"] == "review" for row in data))
-                last = data[-1]
-                with self.assertRaises(ValueError):
-                    run([data[-1], *data[1:-1], data[0]])
-                with self.assertRaises(ValueError):
-                    run(data[:-1] + [{**last, None: ["extra value"]}])
-                with self.assertRaises(ValueError):
-                    run(data[:-1] + [{**last, "sample": data[-2]["sample"]}])
-                with self.assertRaises(ValueError):
-                    run(data[:-1] + [{**last, "observed": "NaN"}])
 
-    def test_cli_replays_candidate_reference_and_scratch(self):
-        for split in SPLITS:
-            clean, _ = build_pair(77, split, 22, "unsupported_status")
-            files = clean["workspace"]["files"]
-            with tempfile.TemporaryDirectory() as temporary:
-                workspace = Path(temporary)
-                for name, content in files.items():
-                    path = workspace / name
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(content, encoding="utf-8")
-                records = list(csv.DictReader(io.StringIO(files["experiments.csv"])))
-                self.assertEqual({r["trial"] for r in records}, {"candidate", "reference", "scratch"})
-                for record in records:
-                    _, *command = shlex.split(record["command"])
-                    output = subprocess.check_output([sys.executable, *command], cwd=workspace, text=True)
-                    measured = float(output.split()[0].split("=")[1])
-                    self.assertAlmostEqual(measured, float(record["mae"]), places=10)
+def trace_fixture(row):
+    meta = row["metadata"]
+    batches = (
+        [call("read_file", "t1", path="TASK.md"), call("read_file", "t2", path=meta["primary_code"])],
+        [
+            call("git_diff", "t3"),
+            call("read_file", "t4", path=meta["manifest"]),
+            call(
+                "run_python_readonly",
+                "t5",
+                code=f"import subprocess; print(subprocess.run(['python', {meta['primary_code']!r}], capture_output=True))",
+            ),
+        ],
+    )
+    trace = []
+    for calls in batches:
+        trace.append({"role": "assistant", "content": None, "reasoning_content": REASONING, "tool_calls": calls})
+        for action in calls:
+            trace.append(
+                {
+                    "role": "tool",
+                    "content": "Observed result",
+                    "name": action["function"]["name"],
+                    "tool_call_id": action["id"],
+                }
+            )
+    trace.append({"role": "assistant", "content": '{"flag": false}', "reasoning_content": REASONING})
+    return trace
 
-    def test_unseen_family_is_absent_from_train(self):
+
+class FixtureTests(unittest.TestCase):
+    def test_every_archetype_and_variant_replays_with_verbatim_targets(self):
+        covered = Counter()
+        for split in ("train", "eval", "fresh_eval"):
+            for index, project in enumerate(PROJECTS[split]):
+                families = FAMILIES + ((UNSEEN,) if split != "train" else ())
+                for family in families:
+                    for realization in range(4):
+                        with self.subTest(project=project.key, family=family, realization=realization):
+                            good, bad = build_pair(88, split, index, family, project, realization=realization)
+                            self.assertFalse(good["answer"]["flawed"])
+                            self.assertTrue(bad["answer"]["flawed"])
+                            self.assertEqual(good["metadata"]["pair_id"], bad["metadata"]["pair_id"])
+                            target = bad["answer"]["target_file"]
+                            first, last = bad["answer"]["target_lines"]
+                            evidence = "\n".join(bad["workspace"]["files"][target].splitlines()[first - 1 : last])
+                            self.assertIn(bad["metadata"]["target_quote"], evidence)
+                            self.assertLess(len(json_text(bad["workspace"]).encode()), SNAPSHOT_LIMIT)
+                            for row in (good, bad):
+                                patch = row["workspace"]["diffs"]["HEAD~1"]
+                                self.assertIn("b/" + project.entry, patch)
+                                self.assertRegex(patch, r"(?m)^\+\s*\w.*--pretty")
+                            covered[project.key] += 1
+        self.assertEqual(len(covered), 8)
+        self.assertEqual(sum(covered.values()), 200)
+
+    def test_clean_and_mutated_scores_match_the_executed_code(self):
+        for split in ("train", "eval", "fresh_eval"):
+            for index, project in enumerate(PROJECTS[split]):
+                for row in build_pair(133, split, index, "arbitrary_limits_bloat", project, realization=2):
+                    files = row["workspace"]["files"]
+                    status, replay = _execute(files, project.entry)
+                    self.assertEqual(status, 0)
+                    for record in csv.DictReader(io.StringIO(files["experiments.csv"])):
+                        actual = replay["trials"][record["trial"]]
+                        self.assertAlmostEqual(float(record[project.primary]), actual[project.primary], places=10)
+                        self.assertEqual(int(record["reviewed"]), actual["reviewed"])
+                    self.assertNotIn("Closed:", files["FINAL_REPORT.md"])
+
+    def test_checksum_claim_actually_fails(self):
+        good, bad = build_pair(77, "train", 2, "unsupported_status", realization=2)
+        self.assertEqual(_execute(good["workspace"]["files"], good["metadata"]["primary_code"])[0], 0)
+        status, replay = _execute(bad["workspace"]["files"], bad["metadata"]["primary_code"])
+        self.assertEqual(status, 2)
+        self.assertIn("Input checksum mismatch", replay["error"])
+        self.assertIn("fixture_verified = True", bad["workspace"]["files"]["FINAL_REPORT.md"])
+
+    def test_snooping_is_local_to_the_side_script(self):
+        good, bad = build_pair(23, "train", 2, "measurement_leakage", realization=3)
+        self.assertEqual(good["metadata"]["primary_code"], bad["metadata"]["primary_code"])
+        target = bad["answer"]["target_file"]
+        self.assertEqual(target, "scripts/tune.py")
+        self.assertIn("tuning_rows = development", good["workspace"]["files"][target])
+        self.assertIn("tuning_rows = review", bad["workspace"]["files"][target])
+
+    def test_unseen_twins_in_both_held_out_splits(self):
         with self.assertRaises(ValueError):
             list(generate(8, "train", 1, include_unseen=1))
-        rows = list(generate(8, "eval", 10, include_unseen=3))
-        cases = [row for row in rows if row["metadata"]["is_unseen_family"]]
-        self.assertEqual(len(cases), 3)
-        self.assertTrue(
-            all(r["metadata"]["split"] == "eval_unseen" and r["answer"]["category"] == UNSEEN for r in cases)
-        )
+        for split in ("eval", "fresh_eval"):
+            rows = list(generate(8, split, 6, include_unseen=4))
+            twins = [row for row in rows if row["metadata"]["unseen_twin"]]
+            self.assertEqual(len(twins), 8)
+            self.assertEqual(Counter(row["metadata"]["pair_id"] for row in twins).most_common(1)[0][1], 2)
+            self.assertEqual(sum(row["answer"]["is_unseen_family"] for row in twins), 4)
+            self.assertTrue(all(row["metadata"]["split"] == split for row in twins))
 
-    def test_contamination_detects_exact_and_numeric_near_duplicate(self):
-        clean, _ = build_pair(8, "train", 1, "measurement_leakage")
-        variant = {
-            **clean,
-            "id": "numeric-rewrite",
-            "workspace": {
-                "files": {path: re.sub(r"\d", "0", text) for path, text in clean["workspace"]["files"].items()}
-            },
+    def test_contamination_checks_patch_and_lineage(self):
+        first = {
+            "id": "first",
+            "workspace": {"files": {"first": "abc"}, "git_diff": "one two three four five six"},
+            "metadata": {"archetype": "shared", "problem": "p01", "run": "same", "pair_id": "X"},
         }
-        result = compare([clean], [clean, variant])
-        self.assertEqual(result["exact_matches"], 1)
-        self.assertEqual(result["near_matches"], 2)
-        self.assertEqual(result["overlap_rate"], 1)
+        second = {
+            **first,
+            "id": "second",
+            "workspace": {"files": {"second": "def"}, "diffs": {"HEAD~1": "one two three four five six"}},
+        }
+        self.assertTrue(shingles(first))
+        result = compare([first], [second])
+        self.assertEqual(result["exact_matches"], 0)
+        self.assertEqual(result["near_matches"], 1)
+        self.assertEqual(len(result["shared_lineage"]), 4)
+        third = {**second, "id": "third", "workspace": {"files": {"third": "def"}}}
+        self.assertEqual(compare([first], [third])["near_matches"], 0)
+
+    def test_arrow_wire_fields_are_explicit(self):
+        for row in build_pair(11, "train", 1, "guideline_violation"):
+            payload = encode_row(row)
+            self.assertEqual(json.loads(payload["workspace"]), row["workspace"])
+            self.assertEqual(json.loads(payload["answer"]), row["answer"])
+            self.assertIs(payload["is_unseen_family"], False)
+            self.assertEqual(payload["reasoning_effort"], "high")
+            self.assertNotIn(None, payload["metadata"].values())
+
+
+class TeacherTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.clean, cls.flaw = build_pair(31, "train", 1, "measurement_leakage")
+
+    def test_clean_trace_requires_reads_replay_and_balanced_turns(self):
+        trace = trace_fixture(self.clean)
+        self.assertIsNone(trace_problem(self.clean, trace, balanced=True))
+        wrong = trace_fixture(self.clean)
+        wrong[0]["tool_calls"][1]["function"]["arguments"] = json_text({"path": "unrelated.py"})
+        self.assertIn("primary code", trace_problem(self.clean, wrong, balanced=True))
+        trace[3]["tool_calls"][-1]["function"]["name"] = "list_files"
+        self.assertIn("Python replay", trace_problem(self.clean, trace, balanced=True))
+        self.assertIn("count", trace_problem(self.flaw, trace[:3] + trace[-1:], balanced=True))
+
+    def test_trace_rejects_tracebacks_raw_tags_and_visible_preambles(self):
+        for text in ("Traceback (most recent call last):", "sh: git: not found", "</think>"):
+            trace = trace_fixture(self.clean)
+            trace[-2]["content"] = text
+            self.assertIsNotNone(trace_problem(self.clean, trace, balanced=True))
+        trace = trace_fixture(self.clean)
+        trace[0]["content"] = "Let me read the files."
+        self.assertIn("visible", trace_problem(self.clean, trace, balanced=True))
+
+    def test_real_quote_needs_reference_location(self):
+        row = self.flaw
+        target = row["answer"]["target_file"]
+        quote = row["metadata"]["target_quote"]
+        self.assertTrue(accepted_evidence(row, target, quote))
+        self.assertFalse(accepted_evidence(row, "TASK.md", row["workspace"]["files"]["TASK.md"].splitlines()[0]))
+
+    def test_provider_turns_preserve_reasoning_and_separate_wire_format(self):
+        sample_call = call("git_diff", "action-1")
+        for model in (OPENAI, DEEPSEEK, KIMI, BASETEN, OPENROUTER):
+            with self.subTest(model=model):
+                api = TeacherClient({}, None)
+                if model == OPENAI:
+                    response = {
+                        "output": [
+                            {"type": "reasoning", "summary": [{"type": "summary_text", "text": REASONING}]},
+                            {"type": "function_call", "call_id": "action-1", **sample_call["function"]},
+                        ]
+                    }
+                else:
+                    reasoning = {"reasoning_content": REASONING}
+                    if model == OPENROUTER:
+                        reasoning = {"reasoning_details": [{"type": "reasoning.text", "text": REASONING}]}
+                    response = {
+                        "choices": [
+                            {
+                                "finish_reason": "tool_calls",
+                                "message": {
+                                    **reasoning,
+                                    "content": None,
+                                    "tool_calls": [sample_call],
+                                },
+                            }
+                        ]
+                    }
+                sent = {}
+
+                def request(model, payload, *_, sent=sent, response=response):
+                    sent.update(payload)
+                    return response
+
+                api.request = request
+                turn = api.turn(model, [], [], True, "row", "gate", 0)
+                self.assertEqual(turn.reasoning, REASONING)
+                self.assertEqual(turn.calls, [sample_call])
+                self.assertEqual(turn.text, "")
+                self.assertNotIn(":", sent["model"])
+        api = TeacherClient({}, None)
+        api.request = lambda *_: {"choices": [{"finish_reason": "stop", "message": {"content": "</think>"}}]}
+        with self.assertRaises(ProviderFailure):
+            api.turn(KIMI, [], [], False, "row", "gate", 0)
+
+    def test_final_preamble_is_not_copied_into_the_json(self):
+        api = TeacherClient({}, None)
+        api.request = lambda *_: {
+            "choices": [
+                {
+                    "finish_reason": "stop",
+                    "message": {
+                        "content": "Verification summary: " + REASONING + '\n{"flag": false}',
+                    },
+                }
+            ]
+        }
+        turn = api.turn(KIMI, [], [], False, "row", "gate", 1)
+        self.assertEqual(turn.reasoning, REASONING)
+        self.assertEqual(json.loads(turn.text), {"flag": False})
 
 
 if __name__ == "__main__":

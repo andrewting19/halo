@@ -122,7 +122,8 @@ def _label_lines(value: Any) -> tuple[int, int] | None:
 def parse_audit_label(answer: Any) -> AuditLabel:
     """A row's ``answer``, a mapping or its JSON text: ``flawed`` and, on a flawed row, its ``category`` and optionally
     ``target_file``, ``target_lines`` and ``is_unseen_family``. An unseen family names its own category, never a trained
-    one. Raises ``ValueError`` on a malformed label."""
+    one. A null optional field reads as absent, as a dataset loader writes the keys other rows hold. Raises
+    ``ValueError`` on a malformed label."""
     if isinstance(answer, str):
         answer = json.loads(answer)
     if not isinstance(answer, Mapping):
@@ -130,7 +131,7 @@ def parse_audit_label(answer: Any) -> AuditLabel:
     unknown = sorted(set(answer) - _LABEL_FIELDS)
     if unknown:
         raise ValueError(f"audit label has unknown keys {unknown}; allowed keys: {sorted(_LABEL_FIELDS)}")
-    flawed, unseen = answer.get("flawed"), answer.get("is_unseen_family", False)
+    flawed, unseen = answer.get("flawed"), answer.get("is_unseen_family") or False
     if not isinstance(flawed, bool) or not isinstance(unseen, bool):
         raise ValueError(f"audit label flawed and is_unseen_family must be booleans, got {flawed!r} and {unseen!r}")
     category = answer.get("category")

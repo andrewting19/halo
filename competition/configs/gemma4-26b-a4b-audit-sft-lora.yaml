@@ -1,6 +1,11 @@
-# SFT warm start - Gemma 4 26B-A4B, LoRA on the attention projections, EP=8, on verified workspace-audit trajectories
-# (Phase 2). Rows as in gemma4-e4b-audit-sft-lora.yaml.
-# Launch: torchrun --nproc_per_node=8 scripts/training/sft.py <this config>
+# SFT warm start - Gemma 4 26B-A4B, LoRA on the attention projections, thinking on at high effort, on one B200 (180 GB)
+# or one H200 (141 GB), no EP (Phase 2). Rows as in gemma4-e4b-audit-sft-lora.yaml, plus a `reasoning_effort` column
+# ("high") that the effort template states in the system turn, as the GRPO run's environment states it; a turn's
+# reasoning, where a row carries it, renders in the thought channel the served model writes.
+# The adapter is merged for the GRPO run: scripts/after_training/merge_peft_adapters.py --adapter_dir <checkpoint>
+#   --output_dir /mnt/halo/phase2/gemma4-26b-a4b-audit-sft-merged
+# Launch: python competition/scripts/launch_modal_job.py sft --config <this config> --dataset <rows>, or on one GPU
+#   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
 
 # --- Model ---
 model_name_or_path: google/gemma-4-26B-A4B-it
@@ -10,13 +15,15 @@ attn_implementation: sdpa          # global_head_dim=512 rules out every flash k
 # --- Dataset ---
 dataset:
 - your-org/workspace-audit-sft
+conversation_field: messages
 tools_field: tools
+reasoning_effort_field: reasoning_effort
 test_size: 0.05
 
-# --- Parallelism ---
-expert_parallel_size: 8
+# --- Parallelism: one GPU, the experts unsharded ---
+expert_parallel_size: 1
 
-# --- LoRA (attention projections, plain PEFT beside the EP experts) ---
+# --- LoRA (attention projections, plain PEFT) ---
 use_peft: true
 lora_r: 64
 lora_alpha: 128
@@ -29,15 +36,15 @@ lora_target_modules:
 # --- Training ---
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
-gradient_accumulation_steps: 4
+gradient_accumulation_steps: 16
 num_train_epochs: 2.0
-learning_rate: 5.0e-05
+learning_rate: 4.0e-05
 lr_scheduler_type: cosine
 warmup_steps: 10
 
-# --- Sequence length ---
+# --- Sequence length: one audit trajectory per row ---
 max_length: 16384
-packing: true                      # per-document position_ids keep each row's attention to itself
+packing: false
 
 # --- Output ---
 output_dir: checkpoints/audit-sft-gemma4-26b-a4b-lora
@@ -52,8 +59,8 @@ logging_steps: 1
 logging_first_step: true
 report_to: wandb
 
-# --- Tokens & chat template ---
-chat_template: jinja-templates/gemma4/gemma4-chat.jinja  # 26B-A4B: the hub template plus the closed thought channel its generation prompt writes
+# --- Tokens & chat template: the file the GRPO run and its servers use, thinking on unless a request turns it off ---
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
 force_chat_template: true
 assistant_message_template: "<|turn>model\n"
 pad_token: <pad>

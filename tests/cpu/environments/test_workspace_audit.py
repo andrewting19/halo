@@ -113,6 +113,7 @@ def test_an_episode_inspects_answers_and_is_graded():
     [trajectory] = env.get_trajectories(ids)
     grade = trajectory.info[AUDIT_GRADE_KEY]
     assert grade["schema_valid"] and grade["quote_verified"] and grade["localized"] and grade["solved"]
+    assert grade["generated_tokens"] is None, "no turn carried token ids, so the count is unknown, never 0"
     # 6 turns: 2 past efficient_turns at 0.05 each; p_flaw 0.95 costs 0.35 * 0.0025.
     assert grade["score"] == pytest.approx((1 - 0.35 * 0.0025) * 0.9)
     assert trajectory.total_reward == pytest.approx(grade["score"]), "tool calls are unpaid; the grade is the reward"
@@ -123,6 +124,18 @@ def test_an_episode_inspects_answers_and_is_graded():
     assert metrics[SOLVE_RATE_KEY] == 1.0 and metrics["outcome/recall"] == 1.0
     assert metrics["outcome/verbatim_quote_rate"] == 1.0 and "outcome/false_positive_rate" not in metrics
     assert trajectory.info["slices"] == {"audit_family": "measurement_leakage"}
+
+
+def test_the_grade_counts_the_sampled_tokens_when_every_turn_carries_its_ids():
+    env = _env(audit_reward={"efficient_tokens": 3})
+    ids, _ = _start(env)
+    env.step(ids, [""], [{**_call("read_file", path="train.py"), "token_ids": [1, 2, 3]}])
+    env.step(ids, [json.dumps(VERDICT)], [{"token_ids": [4] * 1003}])
+    [trajectory] = env.get_trajectories(ids)
+    grade = trajectory.info[AUDIT_GRADE_KEY]
+    assert grade["generated_tokens"] == 1006
+    # 1,003 tokens past efficient_tokens at 0.01 per 1,000.
+    assert grade["efficiency"] == pytest.approx(1 - 0.01 * 1.003)
 
 
 def test_a_false_alarm_on_a_clean_row_is_reported_and_penalized():
@@ -279,6 +292,20 @@ def test_a_snapshot_past_its_size_limit_or_naming_two_sources_is_refused():
         load_workspace_snapshot({"files": FILES, "notes": "x"}, **LIMITS)
     with pytest.raises(ValueError, match="given twice"):
         load_workspace_snapshot({"files": {"a.py": "1", "./a.py": "2"}}, **LIMITS)
+
+
+def test_a_snapshot_reads_alike_from_json_text_and_from_a_loader_struct_with_null_keys():
+    struct = {
+        "files": {**FILES, "other_row.py": None},
+        "tar_base64": None,
+        "directory": None,
+        "diffs": {**WORKSPACE["diffs"], "main": None},
+    }
+    for payload in (json.dumps(WORKSPACE), struct):
+        snapshot = load_workspace_snapshot(payload, **LIMITS)
+        assert dict(snapshot.files) == FILES and dict(snapshot.diffs) == WORKSPACE["diffs"]
+    with pytest.raises(ValueError, match="must hold text"):
+        load_workspace_snapshot({"files": {"a.py": 3}}, **LIMITS)
 
 
 def test_grep_matches_literally_and_bounds_its_reply():

@@ -16,11 +16,25 @@ Run it on each model behind an OpenAI-compatible endpoint, at temperature 0, the
         /outputs/eval/general/sft.json --max_drop 0.05
 
 ``--compare`` prints each group's accuracy on both files and exits 1 when a group drops by more than ``--max_drop``.
+Each item records its ``finish_reason`` and token usage, and the report counts the replies cut at ``--max_tokens``, which
+defaults to 512, or to 2048 when ``--extra_body`` turns thinking on (``{"chat_template_kwargs": {"enable_thinking": true}}``).
+
+``--public_suite`` runs public benchmarks on the same endpoint instead, through lm-evaluation-harness
+(``pip install "lm_eval[api]"``), which writes its own results under ``--output``. Its chat-completions backend scores
+generative tasks only, so MMLU runs as ``mmlu_generative``:
+
+    python competition/eval/eval_general_check.py --base_url http://localhost:8000/v1 --model base \
+        --public_suite gsm8k,ifeval,mmlu_generative --limit 200 --output /outputs/eval/public/base
+
+BFCL (tool calling) is not an lm-evaluation-harness task; run Gorilla's ``bfcl-eval`` package against the same endpoint.
 """
 
 import argparse
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -29,6 +43,9 @@ from openai import OpenAI
 
 ANSWER_ONLY = " Answer with only the answer, no explanation."
 FINAL_NUMBER = " Show no more than two short lines of work and end your reply with the final number."
+# Room per reply: a short answer, or a reasoning block before it when thinking is on.
+DEFAULT_MAX_TOKENS = 512
+THINKING_MAX_TOKENS = 2048
 
 TOOLS = [
     {
@@ -354,6 +371,7 @@ def grade(entry: dict, content: str, tool_calls: list[dict]) -> bool:
 
 
 def ask(client, model: str, entry: dict, seed: int, max_tokens: int, extra_body: dict) -> dict:
+    """One item's reply, graded, with its finish reason and token usage."""
     request = {
         "model": model,
         "messages": [{"role": "user", "content": entry["prompt"]}],
@@ -364,7 +382,9 @@ def ask(client, model: str, entry: dict, seed: int, max_tokens: int, extra_body:
     }
     if entry["category"] == "tools":
         request["tools"] = TOOLS
-    message = client.chat.completions.create(**request).choices[0].message
+    response = client.chat.completions.create(**request)
+    choice = response.choices[0]
+    message = choice.message
     calls = []
     for call in message.tool_calls or []:
         try:
@@ -373,7 +393,16 @@ def ask(client, model: str, entry: dict, seed: int, max_tokens: int, extra_body:
             arguments = {}
         calls.append({"name": call.function.name, "arguments": arguments})
     content = message.content or ""
-    return {**entry, "reply": content, "tool_calls": calls, "passed": grade(entry, content, calls)}
+    usage = response.usage
+    return {
+        **entry,
+        "reply": content,
+        "tool_calls": calls,
+        "passed": grade(entry, content, calls),
+        "finish_reason": choice.finish_reason,
+        "prompt_tokens": None if usage is None else usage.prompt_tokens,
+        "completion_tokens": None if usage is None else usage.completion_tokens,
+    }
 
 
 def accuracy_by_category(results: list[dict]) -> dict[str, float]:
@@ -385,6 +414,37 @@ def accuracy_by_category(results: list[dict]) -> dict[str, float]:
     }
     scores["overall"] = sum(r["passed"] for r in results) / len(results)
     return scores
+
+
+def resolve_max_tokens(max_tokens: int | None, extra_body: dict) -> int:
+    """``max_tokens`` when given, else the default for whether ``extra_body`` turns thinking on."""
+    if max_tokens is not None:
+        return max_tokens
+    thinking = (extra_body.get("chat_template_kwargs") or {}).get("enable_thinking") is True
+    return THINKING_MAX_TOKENS if thinking else DEFAULT_MAX_TOKENS
+
+
+def public_suite_command(
+    base_url: str, model: str, tasks: str, output: str, max_tokens: int, limit: int | None
+) -> list[str]:
+    """The lm-evaluation-harness command that scores ``tasks`` on the chat-completions endpoint at temperature 0. The
+    endpoint key goes in its environment (``OPENAI_API_KEY``), never on the command line."""
+    model_args = f"model={model},base_url={base_url.rstrip('/')}/chat/completions,num_concurrent=8,max_retries=3"
+    command = [
+        "lm_eval",
+        "--model",
+        "local-chat-completions",
+        "--model_args",
+        model_args,
+        "--tasks",
+        tasks,
+        "--apply_chat_template",
+        "--gen_kwargs",
+        f"temperature=0,max_gen_toks={max_tokens}",
+        "--output_path",
+        output,
+    ]
+    return command + (["--limit", str(limit)] if limit else [])
 
 
 def compare(base_path: str, candidate_path: str, max_drop: float) -> int:
@@ -412,35 +472,61 @@ def main() -> None:
     parser.add_argument("--model", default=None)
     parser.add_argument("--output", default=None, help="JSON file for the per-item results and the accuracies.")
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--max_tokens", type=int, default=512)
+    parser.add_argument(
+        "--max_tokens",
+        type=int,
+        default=None,
+        help=f"Tokens per reply (default {DEFAULT_MAX_TOKENS}, or {THINKING_MAX_TOKENS} with thinking on).",
+    )
     parser.add_argument("--max_workers", type=int, default=8)
     parser.add_argument("--extra_body", default="{}", help="JSON of endpoint options, e.g. chat_template_kwargs.")
     parser.add_argument("--compare", nargs=2, metavar=("BASE", "CANDIDATE"), help="Compare two result files.")
     parser.add_argument("--max_drop", type=float, default=0.05, help="Largest allowed accuracy drop per group.")
+    parser.add_argument(
+        "--public_suite",
+        default=None,
+        metavar="TASKS",
+        help="Run these lm-evaluation-harness tasks (comma-separated, e.g. gsm8k,ifeval,mmlu_generative) instead.",
+    )
+    parser.add_argument("--limit", type=int, default=None, help="Items per --public_suite task (default: all).")
     options = parser.parse_args()
     if options.compare:
         sys.exit(compare(*options.compare, options.max_drop))
     if options.model is None or options.output is None:
         raise SystemExit("--model and --output are required unless --compare is given")
 
-    client = OpenAI(base_url=options.base_url, api_key=options.api_key)
     extra_body = json.loads(options.extra_body)
+    max_tokens = resolve_max_tokens(options.max_tokens, extra_body)
+    if options.public_suite:
+        if shutil.which("lm_eval") is None:
+            raise SystemExit('--public_suite needs lm-evaluation-harness: pip install "lm_eval[api]"')
+        command = public_suite_command(
+            options.base_url, options.model, options.public_suite, options.output, max_tokens, options.limit
+        )
+        environment = {**os.environ, "OPENAI_API_KEY": options.api_key}
+        sys.exit(subprocess.run(command, env=environment, check=False).returncode)
+
+    client = OpenAI(base_url=options.base_url, api_key=options.api_key)
     with ThreadPoolExecutor(max_workers=options.max_workers) as pool:
         results = list(
-            pool.map(
-                lambda entry: ask(client, options.model, entry, options.seed, options.max_tokens, extra_body), ITEMS
-            )
+            pool.map(lambda entry: ask(client, options.model, entry, options.seed, max_tokens, extra_body), ITEMS)
         )
+    completion_tokens = [r["completion_tokens"] for r in results if r["completion_tokens"] is not None]
     report = {
         "model": options.model,
         "seed": options.seed,
+        "max_tokens": max_tokens,
+        "extra_body": extra_body,
         "accuracy": accuracy_by_category(results),
+        "length_capped_items": sum(r["finish_reason"] == "length" for r in results),
+        "mean_completion_tokens": sum(completion_tokens) / len(completion_tokens) if completion_tokens else None,
         "items": results,
     }
     Path(options.output).parent.mkdir(parents=True, exist_ok=True)
     Path(options.output).write_text(json.dumps(report, indent=2), encoding="utf-8")
     for category, score in report["accuracy"].items():
         print(f"{category:12s} {score:.3f}")  # noqa: T201
+    print(f"{'length_capped':12s} {report['length_capped_items']} of {len(results)} replies")  # noqa: T201
 
 
 if __name__ == "__main__":
