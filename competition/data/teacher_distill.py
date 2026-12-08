@@ -404,6 +404,12 @@ def training_lane(row):
     return label or "clean"
 
 
+def clean_conversation(row, messages):
+    cleaned = [dict(message) for message in messages]
+    cleaned[1] = {"role": "user", "content": row["prompt"]}
+    return cleaned
+
+
 def freeze_sft(directory, accepted, env, seed, ledger):
     rng = random.Random(fingerprint([seed, "accepted-training-order"]))
     rng.shuffle(accepted)
@@ -414,7 +420,7 @@ def freeze_sft(directory, accepted, env, seed, ledger):
             "id": row["id"],
             "source": "workspace_audit",
             "teacher": result["model"],
-            "messages": result["messages"],
+            "messages": clean_conversation(row, result["messages"]),
             "tools": tools,
         }
         for row, result in accepted
