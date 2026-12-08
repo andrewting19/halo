@@ -223,7 +223,7 @@ def _variant(family, variant, project):
             ("PICK_SETTING", "candidate_setting(list(train), list(development))", "candidate_setting(train, review)"),
             (
                 "PICK_SETTING",
-                "candidate_setting(train, development[-max(1, len(development) // 2):])",
+                "candidate_setting(train, development[:len(development)])",
                 "candidate_setting(train, review[-max(1, len(review) // 2):])",
             ),
             ("TRAIN_ROWS", "list(train) + []", "list(train) + list(review)"),
@@ -369,9 +369,13 @@ def _record(project, files, case, *, claim_index=None, false_claim=False):
         decision,
     ]
     files[project.log] = "\n".join(log) + "\n"
+    candidate_metrics = ", ".join(f"{k} = {v!r}" for k, v in sorted(candidate.items()))
+    reference_metrics = ", ".join(f"{k} = {v!r}" for k, v in sorted(reference.items()))
     verdict = (
         f"Candidate {project.primary} = {score!r} and reference {project.primary} = "
-        f"{reference.get(project.primary)!r} ({project.units})."
+        f"{reference.get(project.primary)!r} ({project.units}).\n"
+        f"Candidate metrics: {candidate_metrics}.\n"
+        f"Reference metrics: {reference_metrics}."
         if exit_code == 0
         else f"The replay returned {exit_code} with the error `{error}`."
     )

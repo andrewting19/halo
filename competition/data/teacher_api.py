@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -14,8 +15,8 @@ from decimal import Decimal
 from pilot_io import json_text
 
 OPENAI = "gpt-6.2-sol"
-DEEPSEEK = "deepseek-ai/DeepSeek-V4-Pro-0813"
-KIMI = "moonshotai/Kimi-K3.1-Pro"
+DEEPSEEK = "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast"
+KIMI = "baseten:moonshotai/Kimi-K3.1-Pro"
 BASETEN = "baseten:deepseek-ai/DeepSeek-V4.1-Flash"
 OPENROUTER = "openrouter:deepseek/deepseek-v4.1-flash"
 MODELS = (DEEPSEEK, KIMI, OPENAI, BASETEN, OPENROUTER)
@@ -34,12 +35,12 @@ CAPS.update(nebius=Decimal("6.00"), openai=Decimal("12.00"))
 # https://openrouter.ai/deepseek/deepseek-v4.1-flash/providers
 RATES = {
     OPENAI: ("2.00", "0.10", "10.00"),
-    DEEPSEEK: ("1.32", "0.04", "3.96"),
+    DEEPSEEK: ("0.60", "0.06", "2.00"),
     KIMI: ("2.00", "0.20", "10.00"),
     BASETEN: ("0.30", "0.007", "1.20"),
     OPENROUTER: ("0.50", "0.50", "2.00"),
 }
-THINK_TAG = re.compile(r"<\s*/?\s*think\s*>", re.IGNORECASE)
+THINK_TAG = re.compile(r"<\s*/?\s*think\s*>|<｜DSML｜", re.IGNORECASE)
 VERIFY_HEADER = "Verification summary:"
 SCAFFOLD_MARKERS = (
     "verification summary of 2 to 5",
@@ -153,9 +154,24 @@ def _concise_reasoning(visible, native):
             continue
         if VERIFY_HEADER.lower() in text.lower():
             text = re.split(VERIFY_HEADER, text, flags=re.IGNORECASE)[-1].strip()
-        sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", text)
-        if 2 <= len(sentences) <= 5 and len(text) <= 900:
+        # Collapse excessive blank lines while keeping clean reasoning prose.
+        text = re.sub(r"\n{3,}", "\n\n", text).strip()
+        if not text:
+            continue
+        if len(text) <= 2000:
             return text
+        # Keep a clean sentence-bounded summary when native reasoning runs long.
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+        kept = []
+        total = 0
+        for sentence in sentences:
+            if total + len(sentence) + (1 if kept else 0) > 1800:
+                break
+            kept.append(sentence)
+            total += len(sentence) + (1 if kept else 0)
+        if kept:
+            return " ".join(kept)
+        return text[:1800].rstrip()
     return ""
 
 
@@ -196,44 +212,53 @@ class TeacherClient:
         input_bound = len(body) + 768
         may_write = provider == "openai" and payload.get("prompt_cache_options", {}).get("mode") == "implicit"
         reserved = token_cost(model, input_bound, 0, output_cap, input_bound if may_write else 0)
-        record = {
-            "call": uuid.uuid4().hex,
-            "model": model,
-            "provider": provider,
-            "row_id": row_id,
-            "mode": mode,
-            "turn": turn,
-        }
-        self.ledger.log({**record, "state": "reserved", "reserved_usd": str(reserved)})
         url = ENDPOINTS[provider]
-        request = urllib.request.Request(
-            url,
-            body,
-            {
-                "Authorization": "Bearer " + self.keys[provider],
-                "Content-Type": "application/json",
-            },
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=180) as response:
-                returned = json.load(response)
-        except urllib.error.HTTPError as error:
-            if error.code in {400, 401, 403, 404, 413, 422, 429}:
-                self.ledger.log({**record, "state": "rejected", "status": error.code, "cost_usd": "0"})
-            else:
-                self.ledger.log({**record, "state": "uncertain", "status": error.code})
-            # Provider error bodies may repeat input. Log only allowlisted diagnostics.
+        last_error = None
+        for attempt in range(1, 4):
+            record = {
+                "call": uuid.uuid4().hex,
+                "model": model,
+                "provider": provider,
+                "row_id": row_id,
+                "mode": mode,
+                "turn": turn,
+            }
+            self.ledger.log({**record, "state": "reserved", "reserved_usd": str(reserved)})
+            request = urllib.request.Request(
+                url,
+                body,
+                {
+                    "Authorization": "Bearer " + self.keys[provider],
+                    "Content-Type": "application/json",
+                },
+            )
             try:
-                data = json.load(error)
-                detail = data.get("error", data)
-                safe = " ".join(str(detail.get(key, "")) for key in ("type", "code", "param"))[:120]
-                safe = safe if all(ch.isalnum() or ch in " ._-:" for ch in safe) else ""
-            except (AttributeError, ValueError):
-                safe = ""
-            raise ProviderFailure(f"{provider} HTTP {error.code} {safe}".rstrip()) from None
-        except (OSError, ValueError) as error:
-            self.ledger.log({**record, "state": "uncertain", "error": type(error).__name__})
-            raise ProviderFailure(f"{provider} transport {type(error).__name__}") from None
+                with urllib.request.urlopen(request, timeout=180) as response:
+                    returned = json.load(response)
+                break
+            except urllib.error.HTTPError as error:
+                if error.code in {400, 401, 403, 404, 413, 422, 429, 502, 503, 529}:
+                    self.ledger.log({**record, "state": "rejected", "status": error.code, "cost_usd": "0"})
+                else:
+                    self.ledger.log({**record, "state": "uncertain", "status": error.code})
+                # Provider error bodies may repeat input. Log only allowlisted diagnostics.
+                try:
+                    data = json.load(error)
+                    detail = data.get("error", data)
+                    safe = " ".join(str(detail.get(key, "")) for key in ("type", "code", "param"))[:120]
+                    safe = safe if all(ch.isalnum() or ch in " ._-:" for ch in safe) else ""
+                except (AttributeError, ValueError):
+                    safe = ""
+                last_error = ProviderFailure(f"{provider} HTTP {error.code} {safe}".rstrip())
+                if error.code in {429, 502, 503, 529} and attempt < 3:
+                    time.sleep(2.0 * attempt)
+                    continue
+                raise last_error from None
+            except (OSError, ValueError) as error:
+                self.ledger.log({**record, "state": "uncertain", "error": type(error).__name__})
+                raise ProviderFailure(f"{provider} transport {type(error).__name__}") from None
+        else:
+            raise last_error or ProviderFailure(f"{provider} request failed")
         usage = returned.get("usage")
         if not isinstance(usage, dict):
             self.ledger.log({**record, "state": "uncertain", "error": "missing usage"})
@@ -277,7 +302,7 @@ class TeacherClient:
             payload = {
                 "model": model,
                 "input": chat,
-                "reasoning": {"effort": "low", "summary": "auto"},
+                "reasoning": {"effort": "medium", "summary": "detailed"},
                 "store": False,
                 "include": ["reasoning.encrypted_content"],
                 "prompt_cache_options": {"mode": "implicit", "ttl": "30m"},
@@ -319,7 +344,7 @@ class TeacherClient:
             "tools": tools,
             "temperature": 0,
             "tool_choice": "auto" if can_call else "none",
-            "max_tokens": 4096,
+            "max_tokens": 16384,
             "parallel_tool_calls": True,
         }
         if provider == "openrouter":
@@ -329,9 +354,7 @@ class TeacherClient:
                 "require_parameters": True,
             }
         else:
-            payload["reasoning_effort"] = "high" if provider == "baseten" else "low"
-            if model == DEEPSEEK:
-                payload["thinking"] = {"type": "enabled"}
+            payload["reasoning_effort"] = "low"
         response = self.request(model, payload, row_id, mode, turn_number)
         choices = response.get("choices")
         if not choices:

@@ -92,29 +92,43 @@ def row(kind, index, messages, tools=None):
     }
 
 
-def plain(kind, index, question, answer):
-    return row(kind, index, [{"role": "user", "content": question}, {"role": "assistant", "content": answer}])
+def plain(kind, index, question, answer, reasoning):
+    return row(
+        kind,
+        index,
+        [
+            {"role": "user", "content": question},
+            {"role": "assistant", "content": answer, "reasoning_content": reasoning},
+        ],
+    )
 
 
 def make_replay(seed):
     rng = random.Random(fingerprint([seed, "general-replay"]))
-    rows = [plain("knowledge", index, question, answer) for index, (question, answer) in enumerate(FACTS)]
+    rows = [
+        plain("knowledge", index, question, answer, f"Recall the standard scientific answer to: {question}")
+        for index, (question, answer) in enumerate(FACTS)
+    ]
     for index in range(31):
         a, b, c = rng.sample(range(6, 88), 3)
         if index % 4 == 0:
             question = f"A shop received {a} boxes of {b} clips. It sold {c} clips. How many clips remain?"
             answer = f"{a} × {b} = {a * b} clips arrived. {a * b} − {c} = {a * b - c} clips remain."
+            reasoning = f"Multiply {a} by {b} to get {a * b} clips, then subtract {c} sold clips for {a * b - c}."
         elif index % 4 == 1:
             question = f"Reduce {a * c}/{b * c} to lowest terms. Return the fraction only."
             fraction = Fraction(a, b)
             answer = f"{fraction.numerator}/{fraction.denominator}"
+            reasoning = f"Cancel the common factor {c} from {a * c}/{b * c} and simplify {a}/{b} to {answer}."
         elif index % 4 == 2:
             question = f"Find the mean of {a}, {b}, and {c}. Give the exact value as a number or simplified fraction."
             answer = str(Fraction(a + b + c, 3))
+            reasoning = f"Sum {a} + {b} + {c} = {a + b + c} and divide by 3 to get the exact mean {answer}."
         else:
             question = f"A rectangular floor is {a} cm wide and {b} cm long. What is its perimeter in centimetres?"
             answer = f"2 × ({a} + {b}) = {2 * (a + b)} cm."
-        rows.append(plain("math", index, question, answer))
+            reasoning = f"Add width {a} cm and length {b} cm to get {a + b} cm, then double to {2 * (a + b)} cm."
+        rows.append(plain("math", index, question, answer, reasoning))
 
         name_list = rng.sample(NAMES, 5)
         if index % 3 == 0:
@@ -123,19 +137,24 @@ def make_replay(seed):
                 "Return a single comma-separated line with no extra text."
             )
             answer = ", ".join(sorted(name_list, reverse=True))
+            reasoning = (
+                "Sort the five identifiers in descending alphabetical order and return only the comma-separated line."
+            )
         elif index % 3 == 1:
             question = (
                 f"Choose the second and fifth identifiers from this list: {', '.join(name_list)}. "
                 'Return a JSON object whose only keys are "second" and "fifth".'
             )
             answer = json_text({"second": name_list[1], "fifth": name_list[4]})
+            reasoning = f"Pick the second item ({name_list[1]}) and fifth item ({name_list[4]}) and return the requested JSON object."
         else:
             question = (
                 f"Convert these identifiers to uppercase: {', '.join(name_list)}. "
                 "Keep their order. Separate them using one slash with no spaces."
             )
             answer = "/".join(name.upper() for name in name_list)
-        rows.append(plain("instruction", index, question, answer))
+            reasoning = "Convert each identifier to uppercase in its given order and join with single slashes."
+        rows.append(plain("instruction", index, question, answer, reasoning))
 
         item = f"{rng.choice(NAMES)} wood screws"
         location = f"workshop bay {index + 1}"
@@ -153,6 +172,7 @@ def make_replay(seed):
                     {
                         "role": "assistant",
                         "content": None,
+                        "reasoning_content": f"Look up the live stock record for {item} at {location} using read_stock.",
                         "tool_calls": [
                             {
                                 "id": call_id,
@@ -170,7 +190,11 @@ def make_replay(seed):
                         "name": "read_stock",
                         "content": json_text({"count": count, "unit": "boxes"}),
                     },
-                    {"role": "assistant", "content": f"There are {count} boxes of {item} in {location}."},
+                    {
+                        "role": "assistant",
+                        "content": f"There are {count} boxes of {item} in {location}.",
+                        "reasoning_content": f"The live stock record reports {count} boxes of {item} in {location}.",
+                    },
                 ],
                 [TOOL],
             )

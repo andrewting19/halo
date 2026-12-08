@@ -130,10 +130,12 @@ def test_every_sft_config_reads_the_messages_column(subtests):
 
 
 def test_the_gemma4_template_and_attention_rules_hold(subtests):
-    """E4B keeps its stock template; 26B-A4B pins the effort template for SFT and RL, since its SFT rows think. Every
-    config names SDPA, and every GRPO one takes chunked log-probs for the 262k vocabulary."""
+    """Both SFT configs and the 26B-A4B GRPO configs pin the effort template since SFT rows carry reasoning; the E4B
+    contract GRPO configs keep the stock template. Every config names SDPA, and every GRPO one takes chunked log-probs
+    for the 262k vocabulary."""
     effort_template = "jinja-templates/gemma4/gemma4-reasoning-effort.jinja"
     templates = {
+        "gemma4-e4b-audit-sft-lora.yaml": effort_template,
         "gemma4-26b-a4b-audit-sft-lora.yaml": effort_template,
         "gemma4-26b-a4b-audit-env-grpo-control-lora.yaml": effort_template,
         "gemma4-26b-a4b-audit-env-grpo-whitecircle-lora.yaml": effort_template,

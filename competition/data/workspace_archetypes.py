@@ -582,12 +582,18 @@ def fixture(archetype, rng):
             "transit": "bus train depot rail route tram",
         }
         common = ["county", "board", "update", "inspection", "visit", "review", "rounds", "plan"]
+        seen_headlines = set()
         for phase, group in groups.items():
             for i in range(15):
                 label = list(subjects)[i % 3]
-                text = rng.sample(subjects[label].split(), rng.choice((1, 2, 3))) + rng.sample(common, 3)
-                if rng.random() < 0.3:
-                    text += rng.sample(subjects[list(subjects)[(i + 1) % 3]].split(), 2)
+                for _ in range(50):
+                    text = rng.sample(subjects[label].split(), rng.choice((1, 2, 3))) + rng.sample(common, 3)
+                    if rng.random() < 0.3:
+                        text += rng.sample(subjects[list(subjects)[(i + 1) % 3]].split(), 2)
+                    key = tuple(sorted(text))
+                    if key not in seen_headlines:
+                        seen_headlines.add(key)
+                        break
                 rng.shuffle(text)
                 group.append({"id": f"{phase[0]}-{i}", "label": label, "headline": " ".join(text)})
     elif archetype.key == "unit_regression":
@@ -622,10 +628,24 @@ def fixture(archetype, rng):
             terms = topics[i % len(topics)].split()
             catalog[f"d{i:02d}"] = " ".join(rng.choices(terms, k=6) + rng.choices(["field", "sample", "test"], k=2))
             membership[f"d{i:02d}"] = set(terms)
+        # Build disjoint query multisets across calibration, development, and review.
+        query_pool = []
+        for topic in topics:
+            words = topic.split()
+            for a in range(len(words)):
+                for b in range(a + 1, len(words)):
+                    for suffix in ("field", "sample"):
+                        query_pool.append(([words[a], words[b]], suffix))
+        rng.shuffle(query_pool)
+        selected = query_pool[: 8 * len(PHASES)]
+        cursor = 0
         for phase, group in groups.items():
             for i in range(8):
-                terms = rng.sample(rng.choice(topics).split(), 2)
-                query = " ".join([*terms, rng.choice(["field", "sample"])])
+                terms, suffix = selected[cursor]
+                cursor += 1
+                tokens = [*terms, suffix]
+                rng.shuffle(tokens)
+                query = " ".join(tokens)
                 group.append(
                     (f"{phase[0]}-{i}", query, {key: len(set(terms) & val) for key, val in membership.items()})
                 )

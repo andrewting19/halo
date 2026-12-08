@@ -1,8 +1,8 @@
-# SFT warm start - Gemma 4 E4B, LoRA, on verified workspace-audit trajectories (Phase 1, one GPU).
-# Each row's `messages` holds the auditor system turn, the task, the assistant tool calls with their tool replies and
-# the final JSON verdict; `tools` holds the five workspace_audit tool schemas (WorkspaceAuditEnvironment.get_tools_schema).
-# E4B keeps its stock chat template, which already opens a trained model turn the way its generation prompt does
-# (agent-docs/models/gemma4.md#training-chat-template).
+# SFT warm start - Gemma 4 E4B, LoRA, thinking on at high effort, on verified workspace-audit trajectories (Phase 1, one
+# GPU). Each row's `messages` holds the auditor system turn, the task, the assistant tool calls with their reasoning and
+# tool replies, and the final JSON verdict; `tools` holds the five workspace_audit tool schemas
+# (WorkspaceAuditEnvironment.get_tools_schema); `reasoning_effort` ("high") is stated in the system turn by the effort
+# template, matching the 26B-A4B SFT and GRPO configs (agent-docs/models/gemma4.md#training-chat-template).
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
 
 # --- Model ---
@@ -14,7 +14,10 @@ dataset:
 - your-org/workspace-audit-sft
 conversation_field: messages
 tools_field: tools
+reasoning_effort_field: reasoning_effort
 test_size: 0.05
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
 assistant_message_template: "<|turn>model\n"
 pad_token: <pad>
 
@@ -38,7 +41,7 @@ gradient_accumulation_steps: 16
 num_train_epochs: 2.0
 gradient_checkpointing_kwargs:
   use_reentrant: false
-learning_rate: 1.0e-04
+learning_rate: 6.0e-05
 lr_scheduler_type: cosine
 warmup_steps: 10
 

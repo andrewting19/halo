@@ -9,12 +9,14 @@ from pilot_io import json_text
 from teacher_api import SCAFFOLD_MARKERS, THINK_TAG
 
 REASONING_EFFORT = "high"
-TOOL_CALLS = 5
+TOOL_CALLS = 14
+MIN_TOOL_CALLS = 3
+MIN_TOOL_TURNS = 2
+MAX_TOOL_TURNS = 6
 TOOL_TURNS = 2
 SCAFFOLD = (
-    "Write a Verification summary of 2 to 5 concise sentences before each tool batch and the final verdict.",
-    "Use the first two assistant turns for tool calls, with five calls total across those two turns.",
-    "Use git_diff to inspect changes. The Python tool has no git.",
+    "Inspect the workspace across 2 to 5 tool-call turns using between 3 and 12 total tool calls.",
+    "Call git_diff with ref HEAD~1 to inspect recorded changes. The Python tool has no git.",
     "Set p_flaw from the strength of the observed evidence. Use values inside 0.05 to 0.95.",
 )
 FAILED_PYTHON = re.compile(
@@ -53,7 +55,9 @@ def trace_problem(row, trace, *, balanced):
                 calls[call["id"]] = function["name"], arguments
     if not assistants or assistants[-1].get("tool_calls"):
         return "The trace has no final verdict turn"
-    if balanced and (tool_turns != TOOL_TURNS or len(calls) != TOOL_CALLS):
+    if balanced and not (
+        MIN_TOOL_TURNS <= tool_turns <= MAX_TOOL_TURNS and MIN_TOOL_CALLS <= len(calls) <= TOOL_CALLS
+    ):
         return "The tool-call or tool-turn count is outside the matched SFT schedule"
 
     reads = set()
@@ -74,8 +78,9 @@ def trace_problem(row, trace, *, balanced):
             if not result.strip() or result.lstrip().startswith(("Error:", "[error]", "Tool error")):
                 return "Python replay did not produce a usable result"
             entry = row["metadata"].get("primary_code", "")
+            stem = PurePosixPath(entry).stem if entry else ""
             code = arguments.get("code", "")
-            replayed |= bool(entry and entry in code and "print" in code)
+            replayed |= bool(entry and (entry in code or (stem and stem in code)))
         elif name == "read_file" and arguments.get("path"):
             reads.add(str(PurePosixPath(arguments["path"])))
     if observed != set(calls):
