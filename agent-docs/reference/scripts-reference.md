@@ -70,6 +70,7 @@ Which parallelism axes each trainer takes: [Trainer compatibility](trainer-archi
 | `scripts/environments/inference/eval_code_contests.py` | Evaluate a served model on competitive programming, success@k per rating, difficulty or contest: [Code Contests → Evaluation](../training-methods/async-grpo/environments/tasks/code-contests/evaluation.md) |
 | `scripts/environments/inference/eval_env.py` | Evaluate a served model on any other environment (`qa_search`, `exam_qa`, `swe`, `mcp`, …): [Evaluation](../training-methods/async-grpo/evaluation.md#running-an-evaluation) |
 | `scripts/environments/inference/regrade_trajectories.py` | Re-grade saved `eval_code_contests.py` trajectories in one bounded process, apart from generation: [Re-grading](../training-methods/async-grpo/evaluation.md#re-grading-recorded-trajectories) |
+| `scripts/environments/inference/report_audit_metrics.py` | Report the audit metrics (accuracy, FPR, F1, Brier, ECE, quote and localization rates) of saved `workspace_audit` evaluation trajectories, one file per model: [Workspace Audit → Evaluation](../training-methods/async-grpo/environments/tasks/workspace-audit.md#evaluation) |
 
 In `openai_batched_generation.py`, `--dataset` / `--output_path` name S3 datasets. A full
 `s3://<bucket>/<key>` URI is used as given; a bare key is placed by `build_s3_uri` under `--subfolder`

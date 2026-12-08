@@ -25,6 +25,7 @@ An episode ends when the environment reports it done, or at `max_turns`.
 | `code_contests` | `CodeContestsEnvironment` | scratchpad test tool, `submit_solution` (+ [`notes`](tasks/code-contests/tools.md#notes) under `notes`) | 15 |
 | `codeforces` | `CodeContestsEnvironment` | same, graded by token comparison | 15 |
 | `mcp` | `NativeMCPClientEnvironment` | whatever the server advertises | 10 |
+| `workspace_audit` | `WorkspaceAuditEnvironment` | `list_files`, `read_file`, `grep`, `git_diff`, `run_python_readonly` | 10 |
 
 The last column is the class's own turn budget, which `max_turns: null` keeps.
 
@@ -37,6 +38,7 @@ Actors run environments on CPU and inherit the `ray start` daemon's environment,
 | Environment | Actor nodes need |
 |---|---|
 | `code_contests`, `codeforces`, `swe` | A sandbox backend and a large `TMPDIR` ([Code Execution Sandboxes](sandbox.md)) |
+| `workspace_audit` | A sandbox backend for `run_python_readonly`, and the snapshot directory when rows name a local `directory` ([Workspace Audit](tasks/workspace-audit.md#dataset)) |
 | `react_math`, `native_math`, `native_coding`, closed-book `exam_qa` | Nothing beyond the image (in-process tools) |
 | `react_search`, `qa_search`, `native_combined`, open-book `exam_qa` | Outbound network. `SERPER_API_KEY` / `BRAVE_API_KEY` / `TAVILY_API_KEY` / `KEENABLE_API_KEY` picks a keyed search backend, else keyless DuckDuckGo. `search_backend` names one instead ([QA Benchmarks](tasks/qa-benchmarks.md#configuration)) |
 | `mcp` | The preset's launcher on `PATH` (`npx`; `uvx` for `fetch`) and its credential. An SSE server needs only network to `server_url` |
@@ -67,13 +69,13 @@ Every environment accepts these `environment_kwargs`, beside the top-level `max_
 
 | Knob | Default | Effect |
 |---|---|---|
-| `tool_success_reward` / `tool_error_penalty` | `0.05` / `0.1` (`mcp` pays `0.1`; code contests `0` / `0`) | Paid per successful tool call, charged per failed one, logged as `reward/turn_shaping`. A call a sandbox outage ended is unpriced ([Sandbox faults](sandbox.md#sandbox-faults)) |
+| `tool_success_reward` / `tool_error_penalty` | `0.05` / `0.1` (`mcp` pays `0.1`, `workspace_audit` pays `0`; code contests `0` / `0`) | Paid per successful tool call, charged per failed one, logged as `reward/turn_shaping`. A call a sandbox outage ended is unpriced ([Sandbox faults](sandbox.md#sandbox-faults)) |
 | `tool_reward_cap` | `tool_success_reward × max_turns` | Episode cap on successful-call pay, so call spam cannot out-earn the objective. A closed-book `exam_qa`, with no tool to price, refuses all three pricing knobs |
 | `max_observation_chars` | `16384` | Longer tool observations are truncated; an integer `>= 0`, `0` = no cap |
 | `reasoning_effort` | `None` (code contests `medium`) | `low` / `medium` / `high` / `random` CoT steer ([Effort levels](../reasoning.md#effort-levels)) |
 | `carry_reasoning` | `false` | Sends the last assistant turn's reasoning back to the engine; vLLM only ([Carried reasoning](../episodes.md#carried-reasoning)) |
 | `max_length_cutoff_recoveries` | `null` | Unproductive turns (engine-cut, or no visible content and no tool call) one episode may retry; an integer `>= 0`, `null` = all within `max_turns` ([Unproductive turns](../episodes.md#unproductive-turns)) |
-| `requires_answer` | `false`; `true` for code contests, `exam_qa`, `qa_search`, the ReAct presets and [`swe`](tasks/swe.md#reward) (unless judge-only) | The reward grades against the dataset's `answer` column, so a dataset without one is refused at trainer construction; code contests refuse `false` |
+| `requires_answer` | `false`; `true` for code contests, `exam_qa`, `qa_search`, `workspace_audit`, the ReAct presets and [`swe`](tasks/swe.md#reward) (unless judge-only) | The reward grades against the dataset's `answer` column, so a dataset without one is refused at trainer construction; code contests refuse `false` |
 
 Reward and penalty knobs are magnitudes (≥ 0); a negative value raises. A bare `environment_kwargs:` header reads as null and raises: comment it out, or list its keys.
 
@@ -90,6 +92,7 @@ Reward and penalty knobs are magnitudes (≥ 0); a negative value raises. A bare
 - [Code Contests](tasks/code-contests/README.md) grades competitive programming on hidden tests.
 - [SWE](tasks/swe.md) gives an agent a persistent workspace.
 - [QA Benchmarks](tasks/qa-benchmarks.md) covers `qa_search` and `exam_qa`.
+- [Workspace Audit](tasks/workspace-audit.md) grades an auditor's verdict on a read-only workspace snapshot.
 
 **Infrastructure and authoring**
 

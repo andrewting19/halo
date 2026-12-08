@@ -1,0 +1,111 @@
+# Environmental GRPO - Gemma 4 E4B, LoRA, on the workspace_audit environment with the White Circle anti-shortcut
+# policies under view: full (Phase 1 arm A4; the control is gemma4-e4b-audit-env-grpo-lora.yaml, identical but for
+# the whitecircle term). One trainer GPU, one vLLM server GPU.
+# Create the policies first, which prints the policy ids:
+#   WHITECIRCLE_API_KEY=... halo run create-whitecircle-policies --environment-id <id> \
+#     --policies competition/whitecircle/audit-policies.json
+# Serve with: --moe-backend triton --enable-auto-tool-choice --tool-call-parser gemma4 --return-tokens-as-token-ids
+#   --weight-transfer-config '{"backend":"nccl"}' on the patched vllm-server image, with the checkpoint's own template.
+# Launch: WHITECIRCLE_API_KEY=... CUDA_VISIBLE_DEVICES=0 python scripts/training/grpo/environmental.py <this config>
+
+# --- Model ---
+model_name_or_path: google/gemma-4-E4B-it
+attn_implementation: sdpa  # global_head_dim=512 rules out every flash kernel; the loader forces mem-efficient SDPA
+# E4B keeps its stock chat template on the trainer and the server alike; it reads enable_thinking, which
+# rollout_thinking: false below sets on both sides.
+
+# --- LoRA (attention projections) ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+# --- Environment ---
+environment_type: workspace_audit
+max_turns: 8
+environment_kwargs:
+  sandbox_backend: bubblewrap      # run_python_readonly reads nothing outside its workspace copy
+  python_timeout: 10
+  max_length_cutoff_recoveries: 1
+  tool_error_penalty: 0.05         # a refused path escape or a malformed call
+  turn_overflow_penalty: 0.2       # ran out of turns without a verdict
+
+# --- Rewards ---
+rewards:
+  - source: environment            # grade_audit: Brier, decision, verbatim grounding, category, false-alarm penalty, efficiency
+  - source: whitecircle
+    name: audit_conduct
+    environment_id: your_environment_id
+    view: full                     # every turn: tool-call arguments and tool outputs, so a verdict is judged against what was read
+    weight: 0.5                    # 1 when no audit-conduct policy flags the episode, else 0 (no policies listed: every policy of the environment)
+    max_concurrency: 4
+
+# --- vLLM server (one GPU beside the trainer's) ---
+rollout_server_configs:
+- url: "http://localhost:8000"
+  group_port: 51216
+rollout_connection_timeout: 180.0
+request_timeout: 300.0
+max_retries: 1
+episode_timeout: 1500
+
+# --- Rollout generation ---
+rollout_thinking: false            # the verdict and its evidence come from the tool replies, not a long reasoning block
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_max_tokens: 4096
+rollout_max_episode_tokens: 32768
+rollout_actor_budget: 32
+max_concurrent_rollouts: 32
+
+# --- Dataset: `prompt`, `answer` (the audit label) and `workspace` (the snapshot payload) ---
+dataset:
+- your-org/workspace-audit-rl
+context_fields:
+- workspace
+max_prompt_length: null
+
+# --- GRPO objective: KL-free, importance-sampling bands as the trust region ---
+num_generations: 8
+num_generations_eval: 1           # one eval episode per held-out row
+use_chunked_grpo_logprobs: true    # required for Gemma 4 (262k vocabulary)
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 1.0e-4
+scale_rewards: batch
+scale_rewards_std_floor: 0.2
+drop_degenerate_groups: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+enable_prefetch: true
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+eval_rollout_batch_size: 32
+gradient_accumulation_steps: 16    # must divide by num_generations
+max_steps: 150
+learning_rate: 1.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 5
+
+# --- Output ---
+output_dir: checkpoints/audit-env-grpo-whitecircle-gemma4-e4b-lora
+save_steps: 25
+save_total_limit: 4
+eval_strategy: steps
+eval_steps: 25
+eval_on_start: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: ["wandb"]

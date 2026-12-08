@@ -1,0 +1,59 @@
+# SFT warm start - Gemma 4 26B-A4B, LoRA on the attention projections, EP=8, on verified workspace-audit trajectories
+# (Phase 2). Rows as in gemma4-e4b-audit-sft-lora.yaml.
+# Launch: torchrun --nproc_per_node=8 scripts/training/sft.py <this config>
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+moe_balancing: none                # Gemma 4 has no aux-loss wiring and no bias-update support
+attn_implementation: sdpa          # global_head_dim=512 rules out every flash kernel; the loader forces mem-efficient SDPA
+
+# --- Dataset ---
+dataset:
+- your-org/workspace-audit-sft
+tools_field: tools
+test_size: 0.05
+
+# --- Parallelism ---
+expert_parallel_size: 8
+
+# --- LoRA (attention projections, plain PEFT beside the EP experts) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+num_train_epochs: 2.0
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 10
+
+# --- Sequence length ---
+max_length: 16384
+packing: true                      # per-document position_ids keep each row's attention to itself
+
+# --- Output ---
+output_dir: checkpoints/audit-sft-gemma4-26b-a4b-lora
+eval_strategy: steps
+eval_steps: 50
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: wandb
+
+# --- Tokens & chat template ---
+chat_template: jinja-templates/gemma4/gemma4-chat.jinja  # 26B-A4B: the hub template plus the closed thought channel its generation prompt writes
+force_chat_template: true
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>
