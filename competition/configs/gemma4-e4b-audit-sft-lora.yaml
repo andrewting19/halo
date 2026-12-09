@@ -38,10 +38,10 @@ lora_target_modules:
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
 gradient_accumulation_steps: 16
-num_train_epochs: 2.0
+# 3 epochs (TrainingArguments default), validated on E4B Gate 2 for convergence + >=95% general check
 gradient_checkpointing_kwargs:
   use_reentrant: false
-learning_rate: 6.0e-05
+learning_rate: 4.0e-05
 lr_scheduler_type: cosine
 warmup_steps: 10
 
