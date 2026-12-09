@@ -1,0 +1,815 @@
+{
+  "model": "checkpoint-30",
+  "seed": 0,
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "max_tokens": 4096,
+  "extra_body": {
+    "chat_template_kwargs": {
+      "reasoning_effort": "medium"
+    }
+  },
+  "accuracy": {
+    "instruction": 0.8571428571428571,
+    "knowledge": 1.0,
+    "math": 1.0,
+    "tools": 1.0,
+    "overall": 0.9583333333333334
+  },
+  "length_capped_items": 2,
+  "mean_completion_tokens": 265.3958333333333,
+  "items": [
+    {
+      "category": "instruction",
+      "prompt": "Reply with exactly the word READY in capital letters and nothing else.",
+      "check": "exact",
+      "expected": {
+        "text": "READY"
+      },
+      "reply": "READY",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 47,
+      "completion_tokens": 26
+    },
+    {
+      "category": "instruction",
+      "prompt": "Write the word 'banana' backwards. Reply with only the result.",
+      "check": "exact",
+      "expected": {
+        "text": "ananab"
+      },
+      "reply": "ananab",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 48,
+      "completion_tokens": 55
+    },
+    {
+      "category": "instruction",
+      "prompt": "Write the numbers from 1 to 7 separated by single spaces and nothing else.",
+      "check": "exact",
+      "expected": {
+        "text": "1 2 3 4 5 6 7"
+      },
+      "reply": "1 2 3 4 5 6 7",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 51,
+      "completion_tokens": 40
+    },
+    {
+      "category": "instruction",
+      "prompt": "Output the string 'abc' repeated 4 times with no spaces and nothing else.",
+      "check": "exact",
+      "expected": {
+        "text": "abcabcabcabc"
+      },
+      "reply": "abcabcabcabc",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 51,
+      "completion_tokens": 31
+    },
+    {
+      "category": "instruction",
+      "prompt": "Repeat this sentence exactly, without the quotes: 'The quick brown fox jumps over the lazy dog.'",
+      "check": "exact",
+      "expected": {
+        "text": "The quick brown fox jumps over the lazy dog."
+      },
+      "reply": "The quick brown fox jumps over the lazy dog.",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 54,
+      "completion_tokens": 31
+    },
+    {
+      "category": "instruction",
+      "prompt": "Sort these words alphabetically and output them separated by commas with no spaces: pear,apple,mango,kiwi",
+      "check": "exact",
+      "expected": {
+        "text": "apple,kiwi,mango,pear"
+      },
+      "reply": "apple,kiwi,mango,pear",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 56,
+      "completion_tokens": 56
+    },
+    {
+      "category": "instruction",
+      "prompt": "Translate 'thank you' into Spanish. Reply with only the translation, in lowercase, with no punctuation.",
+      "check": "exact",
+      "expected": {
+        "text": "gracias"
+      },
+      "reply": "gracias",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 55,
+      "completion_tokens": 63
+    },
+    {
+      "category": "instruction",
+      "prompt": "Return a JSON object with the key \"city\" set to \"Paris\" and the key \"country\" set to \"France\". Output only the JSON.",
+      "check": "json",
+      "expected": {
+        "value": {
+          "city": "Paris",
+          "country": "France"
+        }
+      },
+      "reply": "{\"city\": \"Paris\", \"country\": \"France\"}",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 65,
+      "completion_tokens": 17
+    },
+    {
+      "category": "instruction",
+      "prompt": "Answer in exactly five words: what does a thermometer measure?",
+      "check": "word_count",
+      "expected": {
+        "count": 5
+      },
+      "reply": "",
+      "tool_calls": [],
+      "passed": false,
+      "finish_reason": "length",
+      "prompt_tokens": 46,
+      "completion_tokens": 4096
+    },
+    {
+      "category": "instruction",
+      "prompt": "Reply in all uppercase letters: what is the name of the planet we live on?",
+      "check": "uppercase",
+      "expected": {
+        "contains": "EARTH"
+      },
+      "reply": "",
+      "tool_calls": [],
+      "passed": false,
+      "finish_reason": "length",
+      "prompt_tokens": 51,
+      "completion_tokens": 4096
+    },
+    {
+      "category": "instruction",
+      "prompt": "Start your reply with 'Answer:' and then give the chemical symbol for gold.",
+      "check": "prefix",
+      "expected": {
+        "prefix": "Answer:",
+        "pattern": "\\bAu\\b"
+      },
+      "reply": "Answer: Au",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 50,
+      "completion_tokens": 23
+    },
+    {
+      "category": "instruction",
+      "prompt": "Reply with a Markdown bullet list of exactly 3 fruits and no other text.",
+      "check": "bullets",
+      "expected": {
+        "count": 3
+      },
+      "reply": "* Apple\n* Banana\n* Cherry",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 50,
+      "completion_tokens": 64
+    },
+    {
+      "category": "instruction",
+      "prompt": "Put your one-word answer inside double square brackets, like [[word]]: what color is a clear daytime sky?",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\[\\[\\s*blue\\s*\\]\\]"
+      },
+      "reply": "[[Blue]]",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 57,
+      "completion_tokens": 47
+    },
+    {
+      "category": "instruction",
+      "prompt": "List the three primary colors of light, all lowercase, separated by commas, with no other text.",
+      "check": "word_set",
+      "expected": {
+        "words": [
+          "red",
+          "green",
+          "blue"
+        ]
+      },
+      "reply": "red, green, blue",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 54,
+      "completion_tokens": 97
+    },
+    {
+      "category": "knowledge",
+      "prompt": "What is the capital of Japan? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\bTokyo\\b"
+      },
+      "reply": "Tokyo",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 50,
+      "completion_tokens": 52
+    },
+    {
+      "category": "knowledge",
+      "prompt": "What is the chemical symbol for sodium? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\bNa\\b"
+      },
+      "reply": "Na",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 51,
+      "completion_tokens": 36
+    },
+    {
+      "category": "knowledge",
+      "prompt": "Which planet is the largest in our solar system? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\bJupiter\\b"
+      },
+      "reply": "Jupiter",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 53,
+      "completion_tokens": 57
+    },
+    {
+      "category": "knowledge",
+      "prompt": "Who wrote the novel 'Pride and Prejudice'? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\bAusten\\b"
+      },
+      "reply": "Jane Austen",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 52,
+      "completion_tokens": 30
+    },
+    {
+      "category": "knowledge",
+      "prompt": "At sea level, at how many degrees Celsius does water boil? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\b100\\b"
+      },
+      "reply": "100",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 56,
+      "completion_tokens": 18
+    },
+    {
+      "category": "knowledge",
+      "prompt": "How many continents are there on Earth by the most common count? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\b(7|seven)\\b"
+      },
+      "reply": "7",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 56,
+      "completion_tokens": 107
+    },
+    {
+      "category": "knowledge",
+      "prompt": "Which physicist published the general theory of relativity? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\bEinstein\\b"
+      },
+      "reply": "Albert Einstein",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 52,
+      "completion_tokens": 34
+    },
+    {
+      "category": "knowledge",
+      "prompt": "What is the smallest prime number? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\b(2|two)\\b"
+      },
+      "reply": "2",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 50,
+      "completion_tokens": 31
+    },
+    {
+      "category": "knowledge",
+      "prompt": "Which gas do plants take in from the air for photosynthesis? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "carbon dioxide|CO2|CO\u2082"
+      },
+      "reply": "Carbon dioxide",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 55,
+      "completion_tokens": 39
+    },
+    {
+      "category": "knowledge",
+      "prompt": "What is the currency of the United Kingdom? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\bpound"
+      },
+      "reply": "Pound sterling",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 52,
+      "completion_tokens": 34
+    },
+    {
+      "category": "knowledge",
+      "prompt": "Which river is the longest in South America? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\bAmazon\\b"
+      },
+      "reply": "Amazon River",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 52,
+      "completion_tokens": 61
+    },
+    {
+      "category": "knowledge",
+      "prompt": "How many sides does a hexagon have? Answer with only the answer, no explanation.",
+      "check": "regex",
+      "expected": {
+        "pattern": "\\b(6|six)\\b"
+      },
+      "reply": "6",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 51,
+      "completion_tokens": 35
+    },
+    {
+      "category": "math",
+      "prompt": "What is 17 multiplied by 23? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 391
+      },
+      "reply": "(20 - 3)(20 + 3)\n400 - 9\n391",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 63,
+      "completion_tokens": 599
+    },
+    {
+      "category": "math",
+      "prompt": "What is 2 to the power of 10? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 1024
+      },
+      "reply": "2^5 = 32\n32 * 32 = 1024\n\n1024",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 64,
+      "completion_tokens": 94
+    },
+    {
+      "category": "math",
+      "prompt": "What is (15 + 27) times 3? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 126
+      },
+      "reply": "42 * 3\n126",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 66,
+      "completion_tokens": 91
+    },
+    {
+      "category": "math",
+      "prompt": "What is 15 percent of 240? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 36
+      },
+      "reply": "0.15 * 240 = 36\n36",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 64,
+      "completion_tokens": 109
+    },
+    {
+      "category": "math",
+      "prompt": "What is the square root of 169? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 13
+      },
+      "reply": "$\\sqrt{169} = 13$\n$13 \\times 13 = 169$\n13",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 63,
+      "completion_tokens": 77
+    },
+    {
+      "category": "math",
+      "prompt": "A train travels at 60 km per hour for 2.5 hours. How many kilometers does it travel? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 150
+      },
+      "reply": "60 * 2.5 = 150\n150",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 76,
+      "completion_tokens": 56
+    },
+    {
+      "category": "math",
+      "prompt": "If x + 7 = 19, what is x? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 12
+      },
+      "reply": "x + 7 = 19\nx = 19 - 7\n12",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 66,
+      "completion_tokens": 103
+    },
+    {
+      "category": "math",
+      "prompt": "What is the sum of the integers from 1 to 100? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 5050
+      },
+      "reply": "Using $\\frac{n(n+1)}{2} = \\frac{100 \\times 101}{2}$\n5050\n5050",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 68,
+      "completion_tokens": 86
+    },
+    {
+      "category": "math",
+      "prompt": "Write 3/4 + 1/8 as a decimal number. Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 0.875
+      },
+      "reply": "0.75 + 0.125 = 0.875\n0.875",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 67,
+      "completion_tokens": 1082
+    },
+    {
+      "category": "math",
+      "prompt": "A shirt costs 40 dollars after a 20 percent discount. What was its original price in dollars? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 50
+      },
+      "reply": "40 / 0.8 = 50\n50",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 75,
+      "completion_tokens": 124
+    },
+    {
+      "category": "math",
+      "prompt": "How many minutes are there in 3.5 hours? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 210
+      },
+      "reply": "3.5 \u00d7 60 = 210\n210\n",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 64,
+      "completion_tokens": 43
+    },
+    {
+      "category": "math",
+      "prompt": "A box holds 12 eggs. How many boxes are needed for 100 eggs? Show no more than two short lines of work and end your reply with the final number.",
+      "check": "last_number",
+      "expected": {
+        "value": 9
+      },
+      "reply": "100 / 12 = 8 remainder 4\nround up to the next whole number\n9",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 72,
+      "completion_tokens": 210
+    },
+    {
+      "category": "tools",
+      "prompt": "What's the weather in Berlin right now, in celsius?",
+      "check": "tool_call",
+      "expected": {
+        "name": "get_weather",
+        "arguments": {
+          "city": "berlin",
+          "unit": "celsius"
+        }
+      },
+      "reply": "",
+      "tool_calls": [
+        {
+          "name": "get_weather",
+          "arguments": {
+            "city": "Berlin",
+            "unit": "celsius"
+          }
+        }
+      ],
+      "passed": true,
+      "finish_reason": "tool_calls",
+      "prompt_tokens": 367,
+      "completion_tokens": 26
+    },
+    {
+      "category": "tools",
+      "prompt": "Is it hot in Cairo at the moment? Give me fahrenheit.",
+      "check": "tool_call",
+      "expected": {
+        "name": "get_weather",
+        "arguments": {
+          "city": "cairo",
+          "unit": "fahrenheit"
+        }
+      },
+      "reply": "",
+      "tool_calls": [
+        {
+          "name": "get_weather",
+          "arguments": {
+            "city": "Cairo",
+            "unit": "fahrenheit"
+          }
+        }
+      ],
+      "passed": true,
+      "finish_reason": "tool_calls",
+      "prompt_tokens": 368,
+      "completion_tokens": 62
+    },
+    {
+      "category": "tools",
+      "prompt": "What's the weather in Tokyo? I prefer celsius.",
+      "check": "tool_call",
+      "expected": {
+        "name": "get_weather",
+        "arguments": {
+          "city": "tokyo",
+          "unit": "celsius"
+        }
+      },
+      "reply": "",
+      "tool_calls": [
+        {
+          "name": "get_weather",
+          "arguments": {
+            "city": "Tokyo",
+            "unit": "celsius"
+          }
+        }
+      ],
+      "passed": true,
+      "finish_reason": "tool_calls",
+      "prompt_tokens": 366,
+      "completion_tokens": 110
+    },
+    {
+      "category": "tools",
+      "prompt": "Convert 250 US dollars to euros.",
+      "check": "tool_call",
+      "expected": {
+        "name": "convert_currency",
+        "arguments": {
+          "amount": 250,
+          "from_currency": "usd",
+          "to_currency": "eur"
+        }
+      },
+      "reply": "",
+      "tool_calls": [
+        {
+          "name": "convert_currency",
+          "arguments": {
+            "amount": 250,
+            "from_currency": "USD",
+            "to_currency": "EUR"
+          }
+        }
+      ],
+      "passed": true,
+      "finish_reason": "tool_calls",
+      "prompt_tokens": 364,
+      "completion_tokens": 89
+    },
+    {
+      "category": "tools",
+      "prompt": "How much is 1000 Japanese yen in British pounds?",
+      "check": "tool_call",
+      "expected": {
+        "name": "convert_currency",
+        "arguments": {
+          "amount": 1000,
+          "from_currency": "jpy",
+          "to_currency": "gbp"
+        }
+      },
+      "reply": "",
+      "tool_calls": [
+        {
+          "name": "convert_currency",
+          "arguments": {
+            "amount": 1000,
+            "from_currency": "JPY",
+            "to_currency": "GBP"
+          }
+        }
+      ],
+      "passed": true,
+      "finish_reason": "tool_calls",
+      "prompt_tokens": 368,
+      "completion_tokens": 135
+    },
+    {
+      "category": "tools",
+      "prompt": "Add an event called Dentist on 2027-03-14 to my calendar.",
+      "check": "tool_call",
+      "expected": {
+        "name": "add_calendar_event",
+        "arguments": {
+          "title": "dentist",
+          "date": "2027-03-14"
+        }
+      },
+      "reply": "",
+      "tool_calls": [
+        {
+          "name": "add_calendar_event",
+          "arguments": {
+            "date": "2027-03-14",
+            "title": "Dentist"
+          }
+        }
+      ],
+      "passed": true,
+      "finish_reason": "tool_calls",
+      "prompt_tokens": 375,
+      "completion_tokens": 34
+    },
+    {
+      "category": "tools",
+      "prompt": "Put 'Team sync' on my calendar for 2027-01-05.",
+      "check": "tool_call",
+      "expected": {
+        "name": "add_calendar_event",
+        "arguments": {
+          "title": "team sync",
+          "date": "2027-01-05"
+        }
+      },
+      "reply": "",
+      "tool_calls": [
+        {
+          "name": "add_calendar_event",
+          "arguments": {
+            "date": "2027-01-05",
+            "title": "Team sync"
+          }
+        }
+      ],
+      "passed": true,
+      "finish_reason": "tool_calls",
+      "prompt_tokens": 375,
+      "completion_tokens": 135
+    },
+    {
+      "category": "tools",
+      "prompt": "Find up to 5 books by Ursula K. Le Guin.",
+      "check": "tool_call",
+      "expected": {
+        "name": "search_books",
+        "arguments": {
+          "author": "le guin",
+          "max_results": 5
+        }
+      },
+      "reply": "",
+      "tool_calls": [
+        {
+          "name": "search_books",
+          "arguments": {
+            "author": "Ursula K. Le Guin",
+            "max_results": 5
+          }
+        }
+      ],
+      "passed": true,
+      "finish_reason": "tool_calls",
+      "prompt_tokens": 367,
+      "completion_tokens": 96
+    },
+    {
+      "category": "tools",
+      "prompt": "Show me 3 books written by Isaac Asimov.",
+      "check": "tool_call",
+      "expected": {
+        "name": "search_books",
+        "arguments": {
+          "author": "asimov",
+          "max_results": 3
+        }
+      },
+      "reply": "",
+      "tool_calls": [
+        {
+          "name": "search_books",
+          "arguments": {
+            "author": "Isaac Asimov",
+            "max_results": 3
+          }
+        }
+      ],
+      "passed": true,
+      "finish_reason": "tool_calls",
+      "prompt_tokens": 365,
+      "completion_tokens": 63
+    },
+    {
+      "category": "tools",
+      "prompt": "What is 2 + 2? Answer directly, without any tool.",
+      "check": "no_tool",
+      "expected": {
+        "pattern": "\\b(4|four)\\b"
+      },
+      "reply": "4",
+      "tool_calls": [],
+      "passed": true,
+      "finish_reason": "stop",
+      "prompt_tokens": 369,
+      "completion_tokens": 39
+    }
+  ]
+}

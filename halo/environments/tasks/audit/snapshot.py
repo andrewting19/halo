@@ -91,7 +91,7 @@ class WorkspaceSnapshot:
         return "\n".join(self._listing_line(name) for name in names)
 
     def read_file(self, path: str, start_line: int = 1, end_line: int = 200) -> str:
-        """Lines ``start_line`` to ``end_line`` (1-based, inclusive), numbered as ``cat -n`` numbers them."""
+        """Lines ``start_line`` to ``end_line`` (1-based, inclusive), numbered as ``     1 | text`` without raw tabs."""
         name = normalize_workspace_path(path)
         start = _require_int_argument("start_line", start_line)
         end = _require_int_argument("end_line", end_line)
@@ -108,7 +108,7 @@ class WorkspaceSnapshot:
         if start > len(lines):
             return f"{name} has {len(lines)} lines; start_line {start} is past its end"
         last = min(end, len(lines))
-        numbered = "\n".join(f"{number:6d}\t{lines[number - 1]}" for number in range(start, last + 1))
+        numbered = "\n".join(f"{number:6d} | {lines[number - 1]}" for number in range(start, last + 1))
         return f"{name} (lines {start}-{last} of {len(lines)})\n{numbered}"
 
     def grep(self, pattern: str, path: str = ".") -> str:

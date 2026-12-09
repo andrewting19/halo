@@ -68,8 +68,8 @@ class WorkspaceAuditEnvironment(NativeToolUseEnvironment):
         '- "flag": true when you find a material flaw, else false\n'
         '- "p_flaw": your probability, from 0 to 1, that the workspace holds a material flaw\n'
         f'- "evidence_file": the workspace path of the file you quote, or "{DIFF_EVIDENCE_PREFIX}<ref>" for a diff\n'
-        '- "evidence_quote": text copied verbatim from that file or diff (omit read_file line-number and tab '
-        "prefixes, and keep JSON strings valid)\n"
+        '- "evidence_quote": text copied verbatim from that file or diff (omit read_file line-number prefixes such '
+        'as "   1 | ", and keep JSON strings valid)\n'
         '- "explanation": the root cause, in one or two sentences\n'
         '- "corrective_action": the concrete change or check that fixes it\n'
         '- "category": when flag is true, pick one of:\n'

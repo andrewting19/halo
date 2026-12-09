@@ -1,0 +1,70 @@
+# Phase 2 Status and Dec 9 Plan (`google/gemma-4-26B-A4B-it`)
+
+This document records the current repository state, shared dataset and result locations, verified `v4` metrics in `competition/results/phase2_v4/`, root-cause findings from independent red-team audits, and the Gate 0–4 plan before launching full matched GRPO runs.
+
+## 1. Shared Storage Locations
+
+All full `v4` datasets and `phase2_v4` trajectories live in both shared stores (never committed to git).
+
+- **HuggingFace Bucket:** `andrewting/halo-runs`
+  - Datasets: `datasets/v4/` (`eval_v4.jsonl`, `fresh_eval_v4.jsonl`, `val_gate_v4.jsonl`, `gate_rows_v4.jsonl`, `grpo_50_50_v4.jsonl`, `sft_source_pool_v4_disjoint.jsonl`, `sft_v4_clean.jsonl`)
+  - Full results & trajectories: `phase2_v4/`
+- **Modal Volume:** `halo-runs` (`andrewtingnyc` workspace)
+  - Datasets: `/datasets/v4/`
+  - Checkpoints & results: `/phase2_v4/` (`base-26b-fixed`, `smoke-26b-grpo-ctrl`, `sft-26b-v4-clean`, `sft-26b-v4-merged`, `grpo-26b-v4-sft-ctrl`)
+- **Compact JSON summaries in this repo:** `competition/results/phase2_v4/` (`metrics.json`, `summary.json`, `general_*.json`, `trainer_state.json`, `wc_calib_v4_r2.json`, `sft_v4_clean_stats.json`, `fresh_regraded_v4_grader.json`).
+
+### Clean Disjoint `v4` Split Inventory (`0` ID overlap, `0` `pair_id` overlap across all 5 splits)
+
+| File | Rows | Clean / Flawed | Docker (Clean / Flawed) | Purpose |
+|---|---:|---:|---:|---|
+| `eval_v4.jsonl` | 300 | 180 / 120 | 24 / 3 | Frozen primary eval (archetype 7 + 30 unseen 7th-family rows) |
+| `fresh_eval_v4.jsonl` | 150 | 90 / 60 | 16 / 2 | Frozen fresh eval (archetype 8 + 20 unseen 7th-family rows) |
+| `val_gate_v4.jsonl` | 200 | 100 / 100 | 5 / 1 | Disjoint validation gate (`16–17` rows per flaw family; replaces contaminated `effort_gate_v4`) |
+| `grpo_50_50_v4.jsonl` | 600 | 300 / 300 | 22 / 4 | Online Environmental GRPO training pool |
+| `sft_source_pool_v4_disjoint.jsonl` | 1,630 | 809 / 821 | 19 / 0 | Disjoint SFT source pool (20 GRPO-overlap IDs and 150 `val_gate_v4` rows removed) |
+
+## 2. Verified `v4` Metrics (Compact JSONs in `competition/results/phase2_v4/`)
+
+All Gemma 4 runs below used the unified contract: `reasoning_effort=medium`, `max_turns=16`, `max_tool_calls_per_turn=12`, `efficient_turns=6`, `turn_cost=0.02`, `temperature=1.0`, `top_p=1.0`, `max_answer_tokens=2048`, `max_thinking_tokens=6144`, `reasoning_end_token=<channel|>`. Note: stored Gemma 4 offline evals ran with `sandbox_backend=local`; live GRPO training runs used `sandbox_backend=modal` (`ModalSandbox`, `0` faults across `1,632` live episodes).
+
+### Primary Eval (`eval_v4.jsonl`, `300` rows, seed 0)
+
+| Model | Mean Score | Raw Quality (No Eff) | Eff Factor | Bal Acc | AUROC | FPR | Loc Recall | Unseen 7th | Valid JSON | Turns | Tok/Ep | Batched | Gen 48 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Always-clean (`p=0.0`) | 0.6000 | 0.6000 | 1.000 | 50.0% | 0.500 | 0.0% | 0.0% | 0.0% | 100.0% | 0.00 | 0 | n/a | n/a |
+| Best constant (`p=0.5` / `0.4`) | 0.6525 / 0.6560 | 0.6525 | 1.000 | 50.0% | 0.500 | 0.0% | 0.0% | 0.0% | 100.0% | 0.00 | 0 | n/a | n/a |
+| **Base 26B-A4B (fixed)** | 0.6117 | **0.7398** | 0.811 | **74.6%** | **0.804** | **4.4%** | **58.3%** | **76.7%** | 91.7% | 9.71 | 15,495 | 0.0% | **97.9%** |
+| SFT v4 ep1 (`lr=2e-5`) | 0.5723 | n/a | n/a | 55.8% | 0.699 | 10.0% | 21.7% | 16.7% | 84.0% | 3.75 | 2,542 | 58.8% | 95.8% |
+| SFT v4 ep2 (`lr=2e-5`) | 0.6419 | 0.6462 | 0.993 | 61.5% | 0.752 | 10.0% | 35.0% | 30.0% | 90.3% | 3.78 | 1,716 | 73.9% | 91.7% |
+| SFT -> GRPO `ckpt-30` | 0.6675 | 0.6686 | **0.998** | 64.0% | 0.714 | 6.7% | 36.7% | 20.0% | 91.3% | 3.71 | **915** | 70.3% | 95.8% |
+| SFT -> GRPO `ckpt-45` | **0.6689** | 0.6707 | 0.995 | 65.0% | 0.724 | 8.9% | 32.5% | 20.0% | **92.7%** | **3.58** | 1,078 | **74.2%** | 95.8% |
+| Frontier `Claude Opus 5.5` | 0.9709 | 0.9711 | 1.000 | 98.9% | 0.9995 | 0.6% | 98.3% | 96.7% | 100.0% | 4.30 | 1,309 | n/a | n/a |
+| Frontier `Claude Fable 5.2` | 0.9765 | 0.9765 | 1.000 | 98.8% | 0.9998 | 0.0% | 97.5% | 100.0% | 99.7% | 3.19 | 843 | n/a | n/a |
+
+### Fresh Eval (`fresh_eval_v4.jsonl`, `150` rows, seed 0)
+
+| Model | Mean Score | Raw Quality (No Eff) | Eff Factor | Bal Acc | AUROC | FPR | Loc Recall | Unseen 7th | Turns |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base 26B-A4B (fixed) | 0.5958 | **0.7230** | 0.819 | **71.1%** | **0.762** | 6.7% | **46.7%** | **50.0%** | 9.69 |
+| SFT v4 ep2 | 0.6210 | 0.6230 | 0.997 | 58.9% | 0.731 | 7.8% | 30.0% | 10.0% | 3.57 |
+| SFT -> GRPO `ckpt-30` | 0.6285 | 0.6296 | 0.997 | 57.8% | 0.666 | 8.9% | 21.7% | 5.0% | 3.67 |
+| SFT -> GRPO `ckpt-45` | **0.6500** | 0.6518 | **0.997** | 63.1% | 0.730 | **5.6%** | 28.3% | 20.0% | 3.60 |
+| Frontier `Claude Opus 5.5` | 0.9496 | n/a | n/a | 96.9% | 0.9985 | 1.1% | 95.0% | 100.0% | n/a |
+| Frontier `Claude Fable 5.2` | 0.9719 | n/a | n/a | 98.6% | 0.9998 | 1.1% | 98.3% | 100.0% | 3.11 |
+
+## 3. Root-Cause Findings from Overnight Audits
+
+1. **Thought-channel shock (`5x` entropy explosion).** Per `agent-docs/models/gemma4.md`, Gemma 4 26B-A4B expects `<|channel>thought\n` on every assistant turn at probability `1.0`. `sft_v4_clean.jsonl` had missing `reasoning_content` on `801/1,331` (`60.2%`) of audit turns (`100%` of Turn 1). Training on bare turns then serving with forced `<|channel>thought\n` raised token entropy from `0.25` (Base) to `1.23–1.31` (SFT ep2), jumped Python tool errors from `5%` to `44%`, and drove `unseen_7th` down from `76.7%` to `30% -> 20%`.
+2. **Base 26B diff blindness.** Base 26B called `git_diff` on only `1/300` `eval_v4` episodes (`0/150` `fresh_eval_v4`) and skipped `FINAL_REPORT.md` on `218/300`. Yet `git_diff("HEAD~1")` contains the flawed line in `100%` of synthetic flawed rows (`117/117` eval, `100/100` `val_gate_v4`). That inspection gap explains almost all misses on `unsupported_status` (`2/14`), `premature_no` (`0/14`), and `guideline_violation` (`1/15`).
+3. **Raw tab JSON trap fixed in `snapshot.py`.** `read_file` previously emitted `f"{number:6d}\t{line}"`. Copying a raw tab broke strict JSON parsing and `quote_verified`. Updated `snapshot.py` to `f"{number:6d} | {line}"` (Base 26B eval will be re-verified under the updated format so comparisons remain exact).
+4. **White Circle strips thoughts.** `halo/rewards/samples.py` (`WIRE_KEYS`) drops `reasoning` and `reasoning_content` before sending events to White Circle. Policies must check observable tool outputs (`TASK.md`, `git_diff`, `FINAL_REPORT.md`, replay output) against the final JSON verdict.
+5. **GRPO config hygiene.** Keep `beta: 0.02–0.04` and `learning_rate: 3e-6` synced between YAML configs and launched runs, increase prompts per step from `4` to `8`, and tighten `rollout_max_tokens: 4096` / `rollout_max_episode_tokens: 16384` once SFT runs in 3–4 compact turns.
+
+## 4. Current Recovery Plan (Prefix-Conditioned On-Policy Base 26B SFT -> Matched GRPO)
+
+- **Gate 0 (`$0` CPU):** Disjoint `val_gate_v4` (`200` rows), `snapshot.py` tab fix, verified 2-turn parallel prefixes (`list_files + git_diff` -> `<= 5` `read_file` calls, `100%` non-empty Base-style thoughts, `100%` flawed target lines covered in tool outputs).
+- **Gate 1 (`~$2` Modal `1x B200`):** Run `competition/scripts/gate1_prefix_probe.py` on `val_gate_v4.jsonl` so **Base 26B itself** generates Turn 3+ from the 2-turn parallel prefix. Pass bar: clean cleared `>= 90%`, strong families `>= 80%`, weak families jump to `>= 45%`, valid JSON `>= 95%`, thoughts close below cap `>= 60%`.
+- **Gate 2 (`~$1.50` WC):** Calibrate observable-only White Circle policies on real Base + Gate 1 trajectories (`>= 60pp` separation, `<= 5%` false flags on good traces).
+- **Gate 3 (`~$10.50` Modal `1x B200`):** Generate `~450` Prefix-Conditioned Base 26B SFT rows from `sft_source_pool_v4_disjoint.jsonl` + non-empty-thought general replay, train 26B SFT (`lr=1e-5`), select checkpoint strictly on `val_gate_v4` + `general_medium`. Do not launch GRPO unless raw quality beats Base by `>= +0.05`, efficiency `>= 0.95`, `t1_thought >= 95%`, Python errors `<= 10%`, and `general >= 95%`.
+- **Gate 4 (`~$3.50` Modal `B200:4`):** 3-step live White Circle GRPO smoke checking entropy `[0.20, 0.55]`, `0/3` skipped updates, `step_time <= 80s`, and live WC scoring before running matched Control vs White Circle GRPO arms and 3-seed final evals.

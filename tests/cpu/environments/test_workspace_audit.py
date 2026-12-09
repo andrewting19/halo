@@ -103,7 +103,7 @@ def test_an_episode_inspects_answers_and_is_graded():
     listing = _tool_reply(env, ids, "list_files")
     assert listing.splitlines() == ["README.md  (1 lines)", "src/data.py  (1 lines)", "train.py  (2 lines)"]
     read = _tool_reply(env, ids, "read_file", path="train.py", start_line=2, end_line="2")
-    assert read == "train.py (lines 2-2 of 2)\n     2\t    return max(GRID, key=lambda t: score(model, test, t))"
+    assert read == "train.py (lines 2-2 of 2)\n     2 |     return max(GRID, key=lambda t: score(model, test, t))"
     assert _tool_reply(env, ids, "grep", pattern="SPLIT") == "src/data.py:1: SPLIT = 0.8"
     assert _tool_reply(env, ids, "git_diff").startswith("diff --git a/src/data.py")
     assert "recorded refs: HEAD~1" in _tool_reply(env, ids, "git_diff", ref="main")

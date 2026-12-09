@@ -1,0 +1,27 @@
+{
+  "selected": 450,
+  "accepted_audit": 421,
+  "replay_rows": 125,
+  "total_sft_rows": 546,
+  "accepted_by_family": {
+    "unsupported_status": 33,
+    "clean": 225,
+    "arbitrary_limits_bloat": 34,
+    "premature_no": 36,
+    "measurement_leakage": 31,
+    "reward_hacking": 32,
+    "guideline_violation": 30
+  },
+  "accepted_docker": {
+    "clean": 30,
+    "flawed": 1
+  },
+  "rejected": {
+    "unsolved": 20,
+    "reasoning_len:0": 3,
+    "wrong_category:measurement_leakage!=reward_hacking": 3,
+    "wrong_category:other!=reward_hacking": 2,
+    "wrong_category:reward_hacking!=arbitrary_limits_bloat": 1
+  },
+  "wall_seconds": 309.0
+}

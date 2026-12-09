@@ -1,0 +1,247 @@
+{
+  "model": "ep1",
+  "serve": null,
+  "adapter": null,
+  "dataset": "/mnt/halo/datasets/v4/eval_v4.jsonl",
+  "seeds": [
+    0
+  ],
+  "reasoning_effort": "medium",
+  "thinking": true,
+  "max_tokens": null,
+  "per_seed": {
+    "0": {
+      "episodes": 300.0,
+      "flawed_episodes": 120.0,
+      "schema_valid_rate": 0.84,
+      "accuracy": 0.6,
+      "balanced_accuracy": 0.5583333333333333,
+      "false_positive_rate": 0.1,
+      "precision": 0.7,
+      "recall": 0.35,
+      "f1": 0.4666666666666667,
+      "brier": 0.23506179797619045,
+      "ece": 0.1900686507936508,
+      "p_flaw_auroc": 0.69875,
+      "p_flaw_auroc_valid_only": 0.6977163461538461,
+      "verbatim_quote_rate": 0.6833333333333333,
+      "localization_rate": 0.21666666666666667,
+      "localized_flaw_recall": 0.21666666666666667,
+      "category_accuracy": 0.6428571428571429,
+      "unseen_family_solve_rate": 0.16666666666666666,
+      "unseen_family_score": 0.21676777666666666,
+      "solve_rate": 0.5466666666666666,
+      "flawed_solve_rate": 0.21666666666666667,
+      "mean_score": 0.5722850421618983,
+      "constant_always_clean_score": 0.6,
+      "constant_best_clean_score": 0.6525,
+      "constant_always_clean_accuracy": 0.6,
+      "mean_tool_calls": 6.613333333333333,
+      "mean_turns": 3.7533333333333334,
+      "ungraded_episodes": 0.0,
+      "mean_completion_tokens": 2542.0666666666666,
+      "mean_generations": 3.7533333333333334,
+      "length_capped_rate": 0.14666666666666667,
+      "generation_errors": 0.0,
+      "requests": 1151.0,
+      "mean_request_latency_s": 6.798204911126847,
+      "p50_request_latency_s": 1.9826721320000615,
+      "p95_request_latency_s": 54.95162248299994,
+      "wall_seconds": 296.97329246999993
+    }
+  },
+  "aggregate": {
+    "episodes": {
+      "mean": 300.0,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "flawed_episodes": {
+      "mean": 120.0,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "schema_valid_rate": {
+      "mean": 0.84,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "accuracy": {
+      "mean": 0.6,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "balanced_accuracy": {
+      "mean": 0.5583333333333333,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "false_positive_rate": {
+      "mean": 0.1,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "precision": {
+      "mean": 0.7,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "recall": {
+      "mean": 0.35,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "f1": {
+      "mean": 0.4666666666666667,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "brier": {
+      "mean": 0.23506179797619045,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "ece": {
+      "mean": 0.1900686507936508,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "p_flaw_auroc": {
+      "mean": 0.69875,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "p_flaw_auroc_valid_only": {
+      "mean": 0.6977163461538461,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "verbatim_quote_rate": {
+      "mean": 0.6833333333333333,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "localization_rate": {
+      "mean": 0.21666666666666667,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "localized_flaw_recall": {
+      "mean": 0.21666666666666667,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "category_accuracy": {
+      "mean": 0.6428571428571429,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "unseen_family_solve_rate": {
+      "mean": 0.16666666666666666,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "unseen_family_score": {
+      "mean": 0.21676777666666666,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "solve_rate": {
+      "mean": 0.5466666666666666,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "flawed_solve_rate": {
+      "mean": 0.21666666666666667,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "mean_score": {
+      "mean": 0.5722850421618983,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "constant_always_clean_score": {
+      "mean": 0.6,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "constant_best_clean_score": {
+      "mean": 0.6525,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "constant_always_clean_accuracy": {
+      "mean": 0.6,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "mean_tool_calls": {
+      "mean": 6.613333333333333,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "mean_turns": {
+      "mean": 3.7533333333333334,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "ungraded_episodes": {
+      "mean": 0.0,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "mean_completion_tokens": {
+      "mean": 2542.0666666666666,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "mean_generations": {
+      "mean": 3.7533333333333334,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "length_capped_rate": {
+      "mean": 0.14666666666666667,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "generation_errors": {
+      "mean": 0.0,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "requests": {
+      "mean": 1151.0,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "mean_request_latency_s": {
+      "mean": 6.798204911126847,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "p50_request_latency_s": {
+      "mean": 1.9826721320000615,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "p95_request_latency_s": {
+      "mean": 54.95162248299994,
+      "std": NaN,
+      "seeds": 1.0
+    },
+    "wall_seconds": {
+      "mean": 296.97329246999993,
+      "std": NaN,
+      "seeds": 1.0
+    }
+  },
+  "overlay": {
+    "sha256": "c16cc24a780ba696fcd4447fef3f8c396d29b834d7e866efebddcacaf2401634",
+    "files": 1037,
+    "bytes": 2276462,
+    "commit": "ed0d5155ac4e593fa904a01a05cf30f6a9120a33",
+    "dirty": false
+  }
+}
