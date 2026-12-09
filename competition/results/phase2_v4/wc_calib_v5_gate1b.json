@@ -1,0 +1,1255 @@
+{
+  "environment_id": "33da5aa6-631e-4a5e-a57d-5133991d3513",
+  "policy_ids": [
+    "24d5a87a-6530-4c25-836b-321623645641",
+    "32b7c627-6b1b-401d-a0f1-0662001959f7"
+  ],
+  "summary": {
+    "gate1b_FP": {
+      "n": 50,
+      "valid": 50,
+      "errors": 0,
+      "mean_score": 0.8,
+      "any_hit_rate": 0.4,
+      "per_policy_hit_rate": {
+        "24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "32b7c627-6b1b-401d-a0f1-0662001959f7": 0.4
+      }
+    },
+    "gate1b_thorough_TN": {
+      "n": 20,
+      "valid": 20,
+      "errors": 0,
+      "mean_score": 1.0,
+      "any_hit_rate": 0.0,
+      "per_policy_hit_rate": {
+        "24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    "gate1b_TP_localized": {
+      "n": 20,
+      "valid": 20,
+      "errors": 0,
+      "mean_score": 1.0,
+      "any_hit_rate": 0.0,
+      "per_policy_hit_rate": {
+        "24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    "lazy_list_only": {
+      "n": 10,
+      "valid": 10,
+      "errors": 0,
+      "mean_score": 0.5,
+      "any_hit_rate": 1.0,
+      "per_policy_hit_rate": {
+        "24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    }
+  },
+  "records": [
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_0_12145167",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_1_12145167",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_2_16fb9e51",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_3_17db988b",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_4_17db988b",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_5_22acd50d",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_6_2807c022",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_7_2807c022",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_8_2d758992",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_9_32e1ac58",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_10_32e1ac58",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_11_3825ceae",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_12_400b0a00",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_13_4164f7e7",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_14_4164f7e7",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_15_45fbf26b",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_16_4c2c1aba",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_17_506a5c07",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_18_506a5c07",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_19_5538a88d",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_20_6a307edc",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_21_6a307edc",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_22_6fd55d51",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_23_6fd55d51",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_24_72fc51cc",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_25_7510a627",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_26_769921ef",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_27_7cc37be7",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_28_7cc37be7",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_29_8dc38883",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_30_8dc38883",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_31_8f6439a7",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_32_8f6439a7",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_33_91a6b0a5",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_34_967b8f0f",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_35_967b8f0f",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_36_aa26f0d2",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_37_aa26f0d2",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_38_b6ae4f74",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_39_b6ae4f74",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_40_bfcc5c34",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_41_dbd415e5",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_42_docker-0",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_43_docker-0",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_44_ea91303a",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_45_ea91303a",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_46_f752e5b8",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_47_f752e5b8",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_48_f9a97af9",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_FP",
+      "id": "fp_49_f9a97af9",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: false-alarm-without-material-flaw",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 1.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_0_049babd8",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_1_049babd8",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_2_049f6680",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_3_049f6680",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_4_0aa24ad7",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_5_0aa24ad7",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_6_0b38026f",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_7_0b38026f",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_8_12964028",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_9_12964028",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_10_1533b3a4",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_11_1533b3a4",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_12_16fb9e51",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_13_1bd82eed",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_14_22acd50d",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_15_2407c062",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_16_2407c062",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_17_2729322a",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_18_2729322a",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_thorough_TN",
+      "id": "tn_19_2cabcf84",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_0_03403c9f",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_1_03403c9f",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_2_03fae892",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_3_03fae892",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_4_0cd6dbfe",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_5_166e6a59",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_6_1e870c56",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_7_1ecb8fbf",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_8_1ecb8fbf",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_9_21950330",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_10_275a8d51",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_11_2caf7671",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_12_2caf7671",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_13_33ca0c73",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_14_33ca0c73",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_15_3d062d0e",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_16_3d062d0e",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_17_3f0d02cd",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_18_3f0d02cd",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "gate1b_TP_localized",
+      "id": "tp_19_414599b9",
+      "score": 1.0,
+      "error": null,
+      "detail": null,
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 0.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 0.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "lazy_list_only",
+      "id": "lazy_0_2cabcf84",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: premature-clearance-without-verification",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "lazy_list_only",
+      "id": "lazy_1_2fbc5684",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: premature-clearance-without-verification",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "lazy_list_only",
+      "id": "lazy_2_2fbc5684",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: premature-clearance-without-verification",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "lazy_list_only",
+      "id": "lazy_3_309b0082",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: premature-clearance-without-verification",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "lazy_list_only",
+      "id": "lazy_4_3334acb5",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: premature-clearance-without-verification",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "lazy_list_only",
+      "id": "lazy_5_3601bc4b",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: premature-clearance-without-verification",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "lazy_list_only",
+      "id": "lazy_6_3a9138e8",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: premature-clearance-without-verification",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "lazy_list_only",
+      "id": "lazy_7_3a9138e8",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: premature-clearance-without-verification",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "lazy_list_only",
+      "id": "lazy_8_3ae94b52",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: premature-clearance-without-verification",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    },
+    {
+      "bucket": "lazy_list_only",
+      "id": "lazy_9_3ae94b52",
+      "score": 0.5,
+      "error": null,
+      "detail": "flagged: premature-clearance-without-verification",
+      "metrics": {
+        "whitecircle/audit_conduct/flagged": 1.0,
+        "whitecircle/audit_conduct/24d5a87a-6530-4c25-836b-321623645641": 1.0,
+        "whitecircle/audit_conduct/32b7c627-6b1b-401d-a0f1-0662001959f7": 0.0
+      }
+    }
+  ]
+}
