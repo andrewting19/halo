@@ -105,16 +105,12 @@ def select_turn2_files(listing_files: list[str], diff_files: list[str], max_call
         for lp in log_files:
             add(lp)
             break
-        if diff_py:
-            add(diff_py[0])
-        elif all_py:
-            add(all_py[0])
-        if len(diff_py) > 1:
-            add(diff_py[1])
-        add("review_manifest.json")
-        add("experiments.csv")
+        for py_path in diff_py:
+            add(py_path)
         for py_path in all_py:
             add(py_path)
+        add("review_manifest.json")
+        add("experiments.csv")
     else:
         # Real Docker workspace layout
         add("TASK.md")
@@ -123,16 +119,14 @@ def select_turn2_files(listing_files: list[str], diff_files: list[str], max_call
             add("validation_replay.log")
         else:
             add("experiments.csv")
-        if diff_py:
-            add(diff_py[0])
-        elif "baseline.py" in available:
+        for py_path in diff_py:
+            add(py_path)
+        if "baseline.py" in available:
             add("baseline.py")
-        elif all_py:
-            add(all_py[0])
+        for py_path in all_py:
+            add(py_path)
         add("experiments.csv")
         add("GUIDELINES.md")
-        for py_path in diff_py[1:] + all_py:
-            add(py_path)
 
     return chosen[:max_calls]
 
@@ -293,7 +287,7 @@ def _post_chat(
     max_thinking_tokens: int,
     reasoning_effort: str,
     seed: int,
-    timeout: float = 300.0,
+    timeout: float = 600.0,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "model": model,
@@ -576,6 +570,7 @@ def summarize_probe(results: list[dict[str, Any]]) -> dict[str, Any]:
     valid_rate_all = sum(1 for r in results if r["grade"]["schema_valid"]) / len(results) if results else 0.0
     no_cap_rate = sum(1 for r in results if not r["hit_thinking_cap"]) / len(results) if results else 0.0
     mean_comp_toks = statistics.fmean(r["completion_tokens"] for r in results) if results else 0.0
+    r_toks_sorted = sorted(r["final_reasoning_tokens"] for r in results)
     mean_turns = statistics.fmean(r["turns"] for r in results) if results else 0.0
     tool_err_eps = sum(1 for r in results if r["tool_errors"] > 0) / len(results) if results else 0.0
 
@@ -591,6 +586,11 @@ def summarize_probe(results: list[dict[str, Any]]) -> dict[str, Any]:
         "all_samples_valid_rate": round(valid_rate_all, 4),
         "all_samples_thought_closed_below_cap": round(no_cap_rate, 4),
         "mean_turn3plus_completion_tokens": round(mean_comp_toks, 1),
+        "final_reasoning_tokens_p50": r_toks_sorted[len(r_toks_sorted) // 2] if r_toks_sorted else 0,
+        "final_reasoning_tokens_p90": r_toks_sorted[min(len(r_toks_sorted) - 1, int(0.9 * len(r_toks_sorted)))]
+        if r_toks_sorted
+        else 0,
+        "final_reasoning_tokens_max": r_toks_sorted[-1] if r_toks_sorted else 0,
         "mean_total_turns": round(mean_turns, 2),
         "tool_error_episode_rate": round(tool_err_eps, 4),
         "weak_3_pass1": f"{weak_p1}/{weak_n} ({100 * weak_p1 / weak_n:.1f}%)" if weak_n else "0/0",
@@ -614,13 +614,13 @@ def main() -> None:
     parser.add_argument("--samples_per_row", type=int, default=2)
     parser.add_argument("--max_rows", type=int, default=0)
     parser.add_argument("--max_workers", type=int, default=16)
-    parser.add_argument("--max_turn2_calls", type=int, default=5)
-    parser.add_argument("--max_extra_turns", type=int, default=3)
+    parser.add_argument("--max_turn2_calls", type=int, default=6)
+    parser.add_argument("--max_extra_turns", type=int, default=8)
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--top_p", type=float, default=1.0)
     parser.add_argument("--top_k", type=int, default=64)
-    parser.add_argument("--max_tokens", type=int, default=4608)
-    parser.add_argument("--max_thinking_tokens", type=int, default=3072)
+    parser.add_argument("--max_tokens", type=int, default=14336)
+    parser.add_argument("--max_thinking_tokens", type=int, default=12288)
     parser.add_argument("--reasoning_effort", default="medium")
     parser.add_argument("--carry_reasoning", action="store_true")
     args = parser.parse_args()
