@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # /// script
 # requires-python = ">=3.12,<3.13"
-# dependencies = ["modal>=1.0", "huggingface_hub>=1.8.0", "pyyaml>=6"]
+# dependencies = ["modal[api-proxy-support]>=1.0", "huggingface_hub>=1.8.0", "pyyaml>=6"]
 # ///
 """Launch a Halo job of this checkout on Modal, after Halo 1.3.0's Modal recipe (human-docs/modal.md on the
 docs/modal-online-grpo-competition branch): one container, Halo's release images, and a Modal Volume v2
@@ -15,9 +15,9 @@ launch_hf_job.py builds), so `halo launch` and every import run this checkout's 
     # SFT of 26B-A4B on one B200, rows uploaded first: modal volume put halo-runs sft.jsonl /data/sft.jsonl
     uv run competition/scripts/launch_modal_job.py sft --config competition/configs/gemma4-26b-a4b-audit-sft-lora.yaml \
         --set 'dataset=["/mnt/halo/data/sft.jsonl"]' --timeout_hours 6
-    # Merge the adapter into the base for the GRPO run
+    # Merge the adapter into the base for the GRPO run (point to the final checkpoint-<N> directory)
     uv run competition/scripts/launch_modal_job.py exec --gpu B200 -- \
-        python scripts/after_training/merge_peft_adapters.py --adapter_dir /mnt/halo/phase2/gemma4-26b-a4b-audit-sft-lora \
+        python scripts/after_training/merge_peft_adapters.py --adapter_dir /mnt/halo/phase2/gemma4-26b-a4b-audit-sft-lora/checkpoint-144 \
         --output_dir /mnt/halo/phase2/gemma4-26b-a4b-audit-sft-merged
     # Live environmental GRPO on B200:4: two vLLM servers on GPUs 0-1, the trainer on GPUs 2-3
     uv run competition/scripts/launch_modal_job.py grpo \
@@ -102,7 +102,8 @@ JOB_ENV = {
     "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
     "HF_HOME": f"{MOUNT_PATH}/hf",
     "HF_DATASETS_CACHE": f"{MOUNT_PATH}/hf/datasets",
-    "TMPDIR": f"{MOUNT_PATH}/tmp",
+    "TMPDIR": "/tmp",
+    "RAY_TMPDIR": "/tmp/ray",
     "HALO_DATA_ROOT": MOUNT_PATH,
 }
 
@@ -175,7 +176,7 @@ def build_job_spec(options: argparse.Namespace, args: list[str]) -> dict[str, An
         train_gpus = count - len(servers)
         if train_gpus < 1:
             raise SystemExit(f"--gpu {options.gpu}: {len(servers)} servers leave no GPU for the trainer")
-        output_dir = f"{MOUNT_PATH}/phase2/{Path(options.config).stem}"
+        output_dir = options.output_dir or f"{MOUNT_PATH}/phase2/{Path(options.config).stem}"
         overrides = [f"--output_dir={output_dir}", f"--report_to={options.report_to}", *args]
         command = ["halo", "launch", METHODS[options.job], CONFIG_PATH, "-n", str(train_gpus), "--", *overrides]
         env["CUDA_VISIBLE_DEVICES"] = ",".join(str(gpu) for gpu in range(len(servers), count))
@@ -236,17 +237,24 @@ def run_job(spec: dict[str, Any]) -> int:
     finally:
         for process in processes:
             process.terminate()
-            process.wait(timeout=120)
+            try:
+                process.wait(timeout=120)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=30)
         modal.Volume.from_name(VOLUME_NAME, version=2).commit()
 
 
-def launch(spec: dict[str, Any], overlay: bytes, detach: bool) -> int:
+def launch(spec: dict[str, Any], overlay: bytes, overlay_meta: dict[str, Any], detach: bool) -> int:
     """Build the image (cached by Modal after the first build), then run :func:`run_job` in it and return its exit
     code."""
     import modal  # noqa: PLC0415 - imported only to launch, so a dry run needs no Modal install
 
-    overlay_file = Path(tempfile.mkdtemp()) / "overlay.tar.gz"
+    tmp_dir = Path(tempfile.mkdtemp())
+    overlay_file = tmp_dir / "overlay.tar.gz"
     overlay_file.write_bytes(overlay)
+    meta_file = tmp_dir / "halo-overlay.json"
+    meta_file.write_text(json.dumps(overlay_meta, indent=2), encoding="utf-8")
     remove = " ".join(f"/workspace/{name}" for name in OVERLAY_DIRS)
     image = (
         modal.Image.from_registry(spec["trainer_image"])
@@ -270,6 +278,7 @@ def launch(spec: dict[str, Any], overlay: bytes, detach: bool) -> int:
             "> /usr/local/bin/vllm && chmod +x /usr/local/bin/vllm"
         )
         .add_local_file(overlay_file, OVERLAY_PATH, copy=True)
+        .add_local_file(meta_file, "/workspace/.halo-overlay.json", copy=True)
         .run_commands(f"rm -rf {remove} && tar -xzf {OVERLAY_PATH} -C /workspace && rm {OVERLAY_PATH}")
         .env(spec["env"])
     )
@@ -277,6 +286,7 @@ def launch(spec: dict[str, Any], overlay: bytes, detach: bool) -> int:
     function = app.function(
         image=image,
         gpu=spec["gpu"],
+        cpu=32,
         volumes={MOUNT_PATH: modal.Volume.from_name(VOLUME_NAME, create_if_missing=True, version=2)},
         secrets=[modal.Secret.from_name(name) for name in spec["secrets"]],
         timeout=int(spec["timeout_hours"] * 3600),
@@ -298,6 +308,7 @@ def main() -> None:
     parser.add_argument("--whitecircle_environment_id", default=None)
     parser.add_argument("--whitecircle_policy_ids", nargs="+", default=None, help="The ids the policy tool printed.")
     parser.add_argument("--sandbox_backend", default=None, help="Override environment_kwargs.sandbox_backend.")
+    parser.add_argument("--output_dir", default=None, help="Override --output_dir on /mnt/halo (sft and grpo).")
     parser.add_argument("--report_to", default="none", choices=["none", "wandb"])
     parser.add_argument("--detach", action="store_true", help="Keep the job running after this process exits.")
     parser.add_argument("--dry_run", action="store_true", help="Print the job spec; build and start nothing.")
@@ -315,7 +326,7 @@ def main() -> None:
         raise SystemExit(f"the config still holds placeholders at {spec['placeholders']}; set them before a launch")
     overlay, meta = build_overlay()
     print(f"[overlay] {meta['sha256'][:16]}: {meta['files']} files from git {meta['commit'][:12]}", flush=True)  # noqa: T201
-    sys.exit(launch(spec, overlay, options.detach))
+    sys.exit(launch(spec, overlay, meta, options.detach))
 
 
 if __name__ == "__main__":

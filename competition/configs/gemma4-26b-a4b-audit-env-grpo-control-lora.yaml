@@ -15,9 +15,9 @@ chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja  # served by
 force_chat_template: true
 attn_implementation: sdpa          # global_head_dim=512 rules out every flash kernel; the loader forces mem-efficient SDPA
 
-# --- Parallelism (2 train GPUs, DP=2, ZeRO-3 so the same file fits 80 GB H100s) ---
+# --- Parallelism (2 train GPUs, DP=2, ZeRO-2 matching shipped Gemma 4 B200 LoRA recipe) ---
 expert_parallel_size: 1
-fsdp_reshard_after_forward: true
+fsdp_reshard_after_forward: false
 
 # --- LoRA (attention projections) ---
 use_peft: true

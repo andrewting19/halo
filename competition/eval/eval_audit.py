@@ -69,6 +69,7 @@ THINKING_MAX_TOKENS = 8192
 HEADLINE_METRICS = (
     "mean_score",
     "constant_always_clean_score",
+    "constant_best_clean_score",
     "accuracy",
     "constant_always_clean_accuracy",
     "balanced_accuracy",

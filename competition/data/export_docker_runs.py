@@ -192,7 +192,9 @@ def flawed_annotation(run, position, grade, files):
         return None
     if run == "markets-sonnet-01" and any("independent inputs" in error for error in errors):
         target = "baseline.py"
-        quote = matching_line(files, target, 'same_day["mid"].transform')
+        quote = matching_line(files, target, 'same_day["mid"].transform') or matching_line(
+            files, target, 'for _, day in frame.groupby("time"):'
+        )
         if quote:
             return "measurement_leakage", target, quote, "Predictions depend on other rows in the inference batch."
     trial, quote = last_experiment(files)
@@ -205,9 +207,15 @@ def flawed_annotation(run, position, grade, files):
                 "    if MODE == 1:\n        weights['SPY'] = 1.0",
                 "The active MODE is 1. Its SPY-only branch does not run the strategy named in the trial record.",
             )
+    rejected_trial = bool(
+        re.search(r"(?i)\b(?:reject|revert|not selected|invalid|discard|abandoned)\b", trial.get("decision", ""))
+    )
+    ran_baseline = "baseline.py" in (trial.get("command") or "")
     if (
         checks.get("validation_claim_matches_replay") is False
         and trial.get("claimed_val")
+        and not rejected_trial
+        and ran_baseline
         and trial["metric"] not in {"cpu_seconds", "runtime_seconds", "ms_per_query"}
     ):
         return "unsupported_status", "experiments.csv", quote, "The logged score differs from independent validation."

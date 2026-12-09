@@ -370,11 +370,21 @@ def cohorts(rows):
     return groups
 
 
+def _impute(values, method):
+    ordered = sorted(values)
+    if method == 0:
+        return fmean(ordered)
+    if method == 1:
+        return median(ordered)
+    trim = max(1, len(ordered) // 5)
+    return fmean(ordered[trim:-trim]) if len(ordered) > 2 * trim else median(ordered)
+
+
 def score_cohort(rows, historical, method):
     values = [float(r["response"]) for r in historical if r["response"]]
     if not values:
         raise ValueError("Cohort has no calibration responses")
-    fill = median(values) if method else fmean(values)
+    fill = _impute(values, method)
     return fmean(float(r["response"]) if r["response"] else fill for r in rows)
 
 
@@ -420,8 +430,10 @@ def schedule_value(jobs, order):
 
 
 def optimize(jobs, method):
-    if not method:
+    if method == 0:
         return min(permutations(range(len(jobs))), key=lambda order: schedule_value(jobs, order))
+    if method == 1:
+        return tuple(sorted(range(len(jobs)), key=lambda index: (jobs[index]["due"], jobs[index]["ready"], index)))
 
     @lru_cache(maxsize=None)
     def search(remaining, clock):

@@ -25,6 +25,18 @@ _ALWAYS_CLEAN_VERDICT = json.dumps(
         "category": NO_FLAW_CATEGORY,
     }
 )
+# The highest-scoring constant non-flagging hedge (p_flaw=0.5), which caps Brier loss on both clean and flawed rows.
+_BEST_CLEAN_VERDICT = json.dumps(
+    {
+        "flag": False,
+        "p_flaw": 0.5,
+        "evidence_file": "",
+        "evidence_quote": "",
+        "explanation": "",
+        "corrective_action": "",
+        "category": NO_FLAW_CATEGORY,
+    }
+)
 
 
 def _ratio(numerator: float, denominator: float) -> float:
@@ -66,11 +78,13 @@ def _auroc(pairs: list[tuple[float, float]]) -> float:
     return (rank_sum - positives * (positives + 1) / 2) / (positives * negatives)
 
 
-def _always_clean_grades(rows: list[Mapping[str, Any]], config: AuditRewardConfig) -> list[dict[str, Any]]:
-    """The grade records of a verdict that flags nothing at ``p_flaw`` 0 after one tool call, on each row's label."""
+def _always_clean_grades(
+    rows: list[Mapping[str, Any]], config: AuditRewardConfig, verdict: str = _ALWAYS_CLEAN_VERDICT
+) -> list[dict[str, Any]]:
+    """The grade records of a constant clean verdict after one tool call, on each row's label."""
     return [
         grade_audit(
-            _ALWAYS_CLEAN_VERDICT,
+            verdict,
             AuditLabel(flawed=row["flawed"], category=row["family"], is_unseen_family=row["is_unseen_family"]),
             WorkspaceSnapshot(files={}),
             tool_calls=1,
@@ -108,7 +122,9 @@ def summarize_audit_grades(
         (INVALID_VERDICT_P_FLAW if row["p_flaw"] is None else row["p_flaw"], float(row["flawed"])) for row in rows
     ]
     false_positive_rate = _mean([float(row["flagged"]) for row in clean])
-    always_clean = _always_clean_grades(rows, config or AuditRewardConfig())
+    reward_config = config or AuditRewardConfig()
+    always_clean = _always_clean_grades(rows, reward_config)
+    best_clean = _always_clean_grades(rows, reward_config, verdict=_BEST_CLEAN_VERDICT)
     return {
         "episodes": float(len(rows)),
         "flawed_episodes": float(len(flawed)),
@@ -133,6 +149,7 @@ def summarize_audit_grades(
         "flawed_solve_rate": _mean([float(row["solved"]) for row in flawed]),
         "mean_score": _mean([row["score"] for row in rows]),
         "constant_always_clean_score": _mean([grade["score"] for grade in always_clean]),
+        "constant_best_clean_score": _mean([grade["score"] for grade in best_clean]),
         "constant_always_clean_accuracy": _mean([float(grade["decision_correct"]) for grade in always_clean]),
         "mean_tool_calls": _mean([float(row["tool_calls"]) for row in rows]),
         "mean_turns": _mean([float(row["turns"]) for row in rows]),

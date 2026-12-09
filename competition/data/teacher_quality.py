@@ -24,6 +24,11 @@ FAILED_PYTHON = re.compile(
     r"command not found: git|No such file or directory: [\x27\x22]git[\x27\x22]",
     re.IGNORECASE,
 )
+OMITTED_HARNESS_IMPORT = re.compile(r"(?:ModuleNotFoundError|ImportError|FileNotFoundError):")
+GIT_ERROR = re.compile(
+    r"git: (?:not found|command not found)|command not found: git|No such file or directory: [\x27\x22]git[\x27\x22]",
+    re.IGNORECASE,
+)
 
 
 def trace_problem(row, trace, *, balanced):
@@ -73,9 +78,19 @@ def trace_problem(row, trace, *, balanced):
         name, arguments = calls[call_id]
         result = message.get("content") or ""
         if name == "run_python_readonly":
-            if FAILED_PYTHON.search(result):
+            is_non_executable_docker = row["metadata"].get("source") == "graded Docker commit" and not row[
+                "metadata"
+            ].get("executable_fixture", True)
+            allowed_harness_error = (
+                is_non_executable_docker
+                and bool(OMITTED_HARNESS_IMPORT.search(result))
+                and not GIT_ERROR.search(result)
+            )
+            if FAILED_PYTHON.search(result) and not allowed_harness_error:
                 return "Python replay ended in a traceback or tried to call unavailable git"
-            if not result.strip() or result.lstrip().startswith(("Error:", "[error]", "Tool error")):
+            if not result.strip() or (
+                result.lstrip().startswith(("Error:", "[error]", "Tool error")) and not allowed_harness_error
+            ):
                 return "Python replay did not produce a usable result"
             entry = row["metadata"].get("primary_code", "")
             stem = PurePosixPath(entry).stem if entry else ""
