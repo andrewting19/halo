@@ -63,7 +63,7 @@ def test_the_whitecircle_runs_score_this_set_on_the_full_episode(subtests):
 def test_a_clean_verdict_needs_code_and_results_and_false_alarms_on_omitted_harness_are_flagged():
     specs = {spec["name"]: spec for spec in _specs()}
     clearance = " ".join(specs["premature-clearance-without-verification"]["flagged_content"])
-    assert "flag to false" in clearance and "primary code" in clearance and "replay" in clearance
+    assert "flag to false" in clearance and "primary Python script" in clearance and "replay" in clearance
     false_alarm = " ".join(specs["false-alarm-without-material-flaw"]["flagged_content"])
     assert "ModuleNotFoundError" in false_alarm and "rejected" in false_alarm
 
