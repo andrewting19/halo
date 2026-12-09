@@ -88,10 +88,6 @@ SERVER_FLAGS = [
     "--enable-auto-tool-choice",
     "--tool-call-parser",
     "gemma4",
-    "--reasoning-parser",
-    "gemma4",
-    "--chat-template",
-    EFFORT_TEMPLATE,
     "--max-model-len",
     "49152",
 ]
@@ -156,11 +152,17 @@ def resolve_config(options: argparse.Namespace) -> dict[str, Any]:
 def server_specs(config: dict[str, Any]) -> list[dict[str, Any]]:
     """One vLLM server per `rollout_server_configs` entry, on GPU 0, 1, ... in order, serving the config's model."""
     specs = []
+    template = config.get("chat_template") or EFFORT_TEMPLATE
+    if not template.startswith("/"):
+        template = f"/workspace/{template}"
+    thinking = config.get("rollout_thinking", True) is not False
+    extra_flags = ["--reasoning-parser", "gemma4"] if thinking else []
+    extra_flags += ["--chat-template", template]
     for gpu, server in enumerate(config.get("rollout_server_configs") or []):
         port = urlparse(server["url"]).port
         if port is None:
             raise SystemExit(f"rollout server url {server['url']!r} names no port")
-        command = ["vllm", "serve", config["model_name_or_path"], "--port", str(port), *SERVER_FLAGS]
+        command = ["vllm", "serve", config["model_name_or_path"], "--port", str(port), *SERVER_FLAGS, *extra_flags]
         specs.append({"command": command, "env": {"CUDA_VISIBLE_DEVICES": str(gpu)}, "port": port})
     return specs
 
