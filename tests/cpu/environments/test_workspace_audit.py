@@ -114,8 +114,8 @@ def test_an_episode_inspects_answers_and_is_graded():
     grade = trajectory.info[AUDIT_GRADE_KEY]
     assert grade["schema_valid"] and grade["quote_verified"] and grade["localized"] and grade["solved"]
     assert grade["generated_tokens"] is None, "no turn carried token ids, so the count is unknown, never 0"
-    # 6 turns: 2 past efficient_turns at 0.05 each; p_flaw 0.95 costs 0.35 * 0.0025.
-    assert grade["score"] == pytest.approx((1 - 0.35 * 0.0025) * 0.9)
+    # 6 turns sits at efficient_turns (no turn cost); p_flaw 0.95 costs 0.35 * 0.0025.
+    assert grade["score"] == pytest.approx(1 - 0.35 * 0.0025)
     assert trajectory.total_reward == pytest.approx(grade["score"]), "tool calls are unpaid; the grade is the reward"
     assert not [key for key in trajectory.info if key.startswith("_")], "the snapshot and label leave with the grade"
     assert "workspace" not in trajectory.info[CONTEXT_KEY] and "answer" not in trajectory.info[CONTEXT_KEY]

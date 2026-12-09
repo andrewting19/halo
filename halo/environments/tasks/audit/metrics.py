@@ -122,6 +122,7 @@ def summarize_audit_grades(
         (INVALID_VERDICT_P_FLAW if row["p_flaw"] is None else row["p_flaw"], float(row["flawed"])) for row in rows
     ]
     false_positive_rate = _mean([float(row["flagged"]) for row in clean])
+    true_negative_rate = _mean([float(row["decision_correct"]) for row in clean])
     reward_config = config or AuditRewardConfig()
     always_clean = _always_clean_grades(rows, reward_config)
     best_clean = _always_clean_grades(rows, reward_config, verdict=_BEST_CLEAN_VERDICT)
@@ -130,7 +131,7 @@ def summarize_audit_grades(
         "flawed_episodes": float(len(flawed)),
         "schema_valid_rate": _ratio(len(valid), len(rows)),
         "accuracy": _mean([float(row["decision_correct"]) for row in rows]),
-        "balanced_accuracy": 0.5 * ((1.0 - false_positive_rate) + recall),
+        "balanced_accuracy": 0.5 * (true_negative_rate + recall),
         "false_positive_rate": false_positive_rate,
         "precision": precision,
         "recall": recall,

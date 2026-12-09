@@ -8,7 +8,7 @@ import unittest
 from collections import Counter
 
 from check_contamination import compare, shingles
-from generate_workspaces import PROJECTS, _execute, build_pair, generate
+from generate_workspaces import HELD_OUT_VARIANTS, PROJECTS, TRAIN_VARIANTS, _execute, build_pair, generate
 from pilot_io import FAMILIES, SNAPSHOT_LIMIT, UNSEEN, encode_row, json_text
 from teacher_api import BASETEN, DEEPSEEK, KIMI, OPENAI, OPENROUTER, ProviderFailure, TeacherClient
 from teacher_quality import accepted_evidence, trace_problem
@@ -57,7 +57,8 @@ class FixtureTests(unittest.TestCase):
             for index, project in enumerate(PROJECTS[split]):
                 families = FAMILIES + ((UNSEEN,) if split != "train" else ())
                 for family in families:
-                    for realization in range(4):
+                    variants = TRAIN_VARIANTS if split == "train" else HELD_OUT_VARIANTS
+                    for realization in range(variants):
                         with self.subTest(project=project.key, family=family, realization=realization):
                             good, bad = build_pair(88, split, index, family, project, realization=realization)
                             self.assertFalse(good["answer"]["flawed"])
@@ -74,7 +75,7 @@ class FixtureTests(unittest.TestCase):
                                 self.assertRegex(patch, r"(?m)^\+\s*\w.*--pretty")
                             covered[project.key] += 1
         self.assertEqual(len(covered), 8)
-        self.assertEqual(sum(covered.values()), 200)
+        self.assertEqual(sum(covered.values()), 6 * 6 * TRAIN_VARIANTS + 2 * 7 * HELD_OUT_VARIANTS)
 
     def test_clean_and_mutated_scores_match_the_executed_code(self):
         for split in ("train", "eval", "fresh_eval"):

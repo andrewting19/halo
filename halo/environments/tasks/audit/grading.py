@@ -49,8 +49,8 @@ class AuditRewardConfig(ValidatedConfig):
     whole_line_quote_chars: int = 12
     max_quote_chars: int = 600
     line_tolerance: int = 3
-    efficient_turns: int = 4
-    turn_cost: float = 0.05
+    efficient_turns: int = 6
+    turn_cost: float = 0.02
     efficient_tokens: int = 4096
     token_cost_per_1k: float = 0.01
     no_inspection_factor: float = 0.25

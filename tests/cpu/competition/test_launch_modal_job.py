@@ -35,8 +35,6 @@ def test_a_grpo_job_serves_on_the_first_gpus_and_trains_on_the_rest(monkeypatch,
         "--whitecircle_policy_ids",
         "p1",
         "p2",
-        "p3",
-        "p4",
         "--",
         "--max_steps=2",
     )
@@ -45,17 +43,17 @@ def test_a_grpo_job_serves_on_the_first_gpus_and_trains_on_the_rest(monkeypatch,
     assert [server["port"] for server in spec["servers"]] == [8000, 8001]
     for server in spec["servers"]:
         command = server["command"]
-        assert command[:3] == ["vllm", "serve", "/mnt/halo/phase2/gemma4-26b-a4b-audit-sft-merged"]
+        assert command[:3] == ["vllm", "serve", "google/gemma-4-26B-A4B-it"]
         assert command[command.index("--reasoning-parser") + 1] == "gemma4"
         assert command[command.index("--chat-template") + 1].endswith("gemma4-reasoning-effort.jinja")
         assert int(command[command.index("--max-model-len") + 1]) >= 49152
     assert spec["env"]["CUDA_VISIBLE_DEVICES"] == "2,3"
     assert spec["command"][:6] == ["halo", "launch", "grpo/environmental", spec["config_path"], "-n", "2"]
     assert spec["command"][-1] == "--max_steps=2" and "--report_to=none" in spec["command"]
-    assert spec["secrets"] == ["huggingface-secret", "whitecircle-secret"]
+    assert spec["secrets"] == ["huggingface-secret", "whitecircle-secret", "modal-secret"]
     config = yaml.safe_load(spec["config_text"])
     [term] = [term for term in config["rewards"] if term["source"] == "whitecircle"]
-    assert term["environment_id"] == "env_audit" and term["policies"] == ["p1", "p2", "p3", "p4"]
+    assert term["environment_id"] == "env_audit" and term["policies"] == ["p1", "p2"]
     assert config["dataset"] == ["/mnt/halo/data/rl.jsonl"] and spec["placeholders"] == []
     assert "modal" not in sys.modules, "a dry run imports nothing of Modal"
 
@@ -69,8 +67,10 @@ def test_an_sft_job_trains_on_one_gpu_and_lists_the_placeholders_left(monkeypatc
 
 
 def test_the_sandbox_backend_override_reaches_the_environment(monkeypatch, capsys):
-    spec = _dry_run(monkeypatch, capsys, "grpo", "--config", WHITECIRCLE_GRPO, "--sandbox_backend", "modal")
-    assert yaml.safe_load(spec["config_text"])["environment_kwargs"]["sandbox_backend"] == "modal"
+    spec = _dry_run(monkeypatch, capsys, "grpo", "--config", WHITECIRCLE_GRPO, "--sandbox_backend", "local")
+    env_kwargs = yaml.safe_load(spec["config_text"])["environment_kwargs"]
+    assert env_kwargs["sandbox_backend"] == "local" and "sandbox_options" not in env_kwargs
+    assert "modal-secret" not in spec["secrets"]
 
 
 @pytest.mark.parametrize(

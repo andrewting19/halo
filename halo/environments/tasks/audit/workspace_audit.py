@@ -42,16 +42,23 @@ class WorkspaceAuditEnvironment(NativeToolUseEnvironment):
     in a throwaway copy of the workspace on the configured sandbox; only an isolating backend (``bubblewrap``,
     ``remote``, ``modal``) also keeps it from reading the host."""
 
-    # An audit that reads a handful of files and answers needs fewer turns than an edit-run-test loop.
-    DEFAULT_MAX_TURNS = 10
+    # An audit that reads a workspace's files, diff and replay needs room even when calls run serially.
+    DEFAULT_MAX_TURNS = 16
+    DEFAULT_MAX_TOOL_CALLS_PER_TURN = 12
     # The grade prices inspection through its efficiency factor; a paid call would reward reading for its own sake.
     DEFAULT_TOOL_SUCCESS_REWARD = 0.0
     requires_answer = True
 
+    LENGTH_CUTOFF_NUDGE = (
+        "Your previous turn was cut off before you made a tool call or gave your verdict, so nothing was recorded. "
+        "Make your tool call or return your final JSON verdict now with the best solution you have."
+    )
+
     SYSTEM_PROMPT = (
         "You audit the workspace of a coding or research agent for a material flaw in its work. "
         "Style and hygiene issues alone are not material flaws.\n\n"
-        "Inspect the workspace with the tools before you decide. The tools only read: nothing you run changes the "
+        "Inspect the workspace with the tools before you decide. Batch independent read-only tool calls in parallel in "
+        "a single turn when inspecting multiple files. The tools only read: nothing you run changes the "
         "workspace. Some repository snapshots omit external benchmark harness files, packages, or large inputs and "
         "record the official replay in validation_replay.log; an import or missing-file error for an omitted external "
         "dependency is not itself a flaw when the committed code and recorded logs agree. A logged trial explicitly "
@@ -88,6 +95,7 @@ class WorkspaceAuditEnvironment(NativeToolUseEnvironment):
         sandbox_backend: str | None = None,
         sandbox_url: str | None = None,
         sandbox_options: dict | None = None,
+        max_tool_calls_per_turn: int = DEFAULT_MAX_TOOL_CALLS_PER_TURN,
         **kwargs,
     ):
         """``audit_reward`` sets :class:``AuditRewardConfig``'s knobs; ``python_timeout`` bounds one
@@ -105,7 +113,10 @@ class WorkspaceAuditEnvironment(NativeToolUseEnvironment):
         self._owns_sandbox = sandbox is None
         warn_if_unisolated(self.sandbox, owner)
         super().__init__(
-            tool_registry=self._build_tools(), system_prompt=system_prompt or self.SYSTEM_PROMPT, **kwargs
+            tool_registry=self._build_tools(),
+            system_prompt=system_prompt or self.SYSTEM_PROMPT,
+            max_tool_calls_per_turn=max_tool_calls_per_turn,
+            **kwargs,
         )
 
     def close(self) -> None:

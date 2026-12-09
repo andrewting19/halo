@@ -101,7 +101,7 @@ def test_each_whitecircle_arm_differs_from_its_control_only_in_the_whitecircle_t
     assert without_arm(control) == without_arm(treated)
 
 
-def test_the_26b_runs_think_at_high_effort_through_one_template_from_the_merged_sft_checkpoint(subtests):
+def test_the_26b_runs_think_through_one_template_with_isolated_sandbox_and_kl_anchor(subtests):
     effort_template = "jinja-templates/gemma4/gemma4-reasoning-effort.jinja"
     sft = yaml.safe_load((CONFIG_ROOT / "gemma4-26b-a4b-audit-sft-lora.yaml").read_text(encoding="utf-8"))
     assert sft["chat_template"] == effort_template and sft["force_chat_template"] is True
@@ -114,11 +114,13 @@ def test_the_26b_runs_think_at_high_effort_through_one_template_from_the_merged_
         with subtests.test(name):
             raw = yaml.safe_load((CONFIG_ROOT / name).read_text(encoding="utf-8"))
             assert raw["chat_template"] == effort_template and raw["force_chat_template"] is True
-            assert raw["environment_kwargs"]["reasoning_effort"] == "high"
+            assert raw["environment_kwargs"]["reasoning_effort"] in {"low", "medium", "high"}
+            assert raw["environment_kwargs"]["sandbox_backend"] == "modal"
+            assert raw["max_turns"] >= 16
             assert raw["rollout_reasoning_end_token"] == "<channel|>"
             assert raw.get("rollout_thinking", True) is True
-            assert raw["model_name_or_path"] == "/mnt/halo/phase2/gemma4-26b-a4b-audit-sft-merged"
-            assert raw["beta"] > 0, "a KL anchor to the SFT policy"
+            assert raw["model_name_or_path"] == "google/gemma-4-26B-A4B-it"
+            assert raw["beta"] > 0, "a KL anchor to the starting policy"
             assert len(raw["rollout_server_configs"]) == 2, "two servers beside two trainer GPUs"
 
 

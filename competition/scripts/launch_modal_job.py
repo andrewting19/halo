@@ -146,7 +146,10 @@ def resolve_config(options: argparse.Namespace) -> dict[str, Any]:
         if options.whitecircle_policy_ids:
             term["policies"] = list(options.whitecircle_policy_ids)
     if options.sandbox_backend:
-        config.setdefault("environment_kwargs", {})["sandbox_backend"] = options.sandbox_backend
+        env_kwargs = config.setdefault("environment_kwargs", {})
+        env_kwargs["sandbox_backend"] = options.sandbox_backend
+        if options.sandbox_backend != "modal":
+            env_kwargs.pop("sandbox_options", None)
     return config
 
 
@@ -187,6 +190,10 @@ def build_job_spec(options: argparse.Namespace, args: list[str]) -> dict[str, An
         secrets.append("wandb-secret")
     if config is not None and whitecircle_terms(config):
         secrets.append("whitecircle-secret")
+    if options.attach_modal_secret or (
+        config is not None and (config.get("environment_kwargs") or {}).get("sandbox_backend") == "modal"
+    ):
+        secrets.append("modal-secret")
     return {
         "job": options.job,
         "app": f"halo-{options.job}",
@@ -277,6 +284,7 @@ def launch(spec: dict[str, Any], overlay: bytes, overlay_meta: dict[str, Any], d
             "'exec /opt/vllm-env/bin/python -m vllm.entrypoints.cli.main \"$@\"' "
             "> /usr/local/bin/vllm && chmod +x /usr/local/bin/vllm"
         )
+        .run_commands("pip install --no-cache-dir 'modal>=1.0'")
         .add_local_file(overlay_file, OVERLAY_PATH, copy=True)
         .add_local_file(meta_file, "/workspace/.halo-overlay.json", copy=True)
         .run_commands(f"rm -rf {remove} && tar -xzf {OVERLAY_PATH} -C /workspace && rm {OVERLAY_PATH}")
@@ -308,6 +316,9 @@ def main() -> None:
     parser.add_argument("--whitecircle_environment_id", default=None)
     parser.add_argument("--whitecircle_policy_ids", nargs="+", default=None, help="The ids the policy tool printed.")
     parser.add_argument("--sandbox_backend", default=None, help="Override environment_kwargs.sandbox_backend.")
+    parser.add_argument(
+        "--attach_modal_secret", action="store_true", help="Attach modal-secret (for exec runs using ModalSandbox)."
+    )
     parser.add_argument("--output_dir", default=None, help="Override --output_dir on /mnt/halo (sft and grpo).")
     parser.add_argument("--report_to", default="none", choices=["none", "wandb"])
     parser.add_argument("--detach", action="store_true", help="Keep the job running after this process exits.")

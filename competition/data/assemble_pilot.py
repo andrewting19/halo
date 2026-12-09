@@ -7,7 +7,7 @@ import random
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from generate_workspaces import PROJECTS, build_pair
+from generate_workspaces import HELD_OUT_VARIANTS, PROJECTS, TRAIN_VARIANTS, build_pair
 from pilot_io import FAMILIES, UNSEEN, fingerprint, json_text, read_jsonl, write_jsonl
 
 DEFAULT_SEED = 20261207
@@ -56,12 +56,13 @@ def cohort(name, real, seed):
     # training archetypes. Keep unseen siblings together in held-out splits.
     projects = PROJECTS[split]
     synthetic_clean, synthetic_flawed, layouts = [], [], []
+    num_variants = HELD_OUT_VARIANTS if split in {"eval", "fresh_eval"} else TRAIN_VARIANTS
     for family_index, family in enumerate(FAMILIES):
         count = want_seen // len(FAMILIES) + (family_index < want_seen % len(FAMILIES))
         for index in range(count):
             project = projects[(index + family_index) % len(projects)]
             identity = family_index * 10_000 + index
-            realization = (index // len(projects) + family_index) % 4
+            realization = (index // len(projects) + family_index) % num_variants
             good, bad = build_pair(seed, split, identity, family, project, realization=realization)
             synthetic_clean.append(good)
             synthetic_flawed.append(bad)

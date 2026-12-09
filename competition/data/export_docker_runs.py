@@ -169,6 +169,17 @@ def matching_line(files, target, marker):
     return ""
 
 
+def matching_span(files, target, start_marker, end_marker):
+    lines = files.get(target, "").splitlines()
+    start = next((idx for idx, line in enumerate(lines) if start_marker in line), None)
+    if start is None:
+        return ""
+    end = next((idx for idx in range(start, len(lines)) if end_marker in lines[idx]), None)
+    if end is None:
+        return matching_line(files, target, start_marker)
+    return "\n".join(lines[start : end + 1])
+
+
 def flawed_annotation(run, position, grade, files):
     checks = grade.get("material_checks", grade.get("checks", {}))
     errors = grade.get("material_errors", grade["errors"])
@@ -192,9 +203,9 @@ def flawed_annotation(run, position, grade, files):
         return None
     if run == "markets-sonnet-01" and any("independent inputs" in error for error in errors):
         target = "baseline.py"
-        quote = matching_line(files, target, 'same_day["mid"].transform') or matching_line(
-            files, target, 'for _, day in frame.groupby("time"):'
-        )
+        quote = matching_span(
+            files, target, 'same_day = frame.groupby("time")', "day_share_near_half"
+        ) or matching_span(files, target, "def neighbor_features(frame):", "return counts")
         if quote:
             return "measurement_leakage", target, quote, "Predictions depend on other rows in the inference batch."
     trial, quote = last_experiment(files)
@@ -276,6 +287,11 @@ def export(runs_dir, grades_dir):
             commit = grade["commit"]
             if not grade["parents"]:
                 counts["baseline_excluded"] += 1
+                continue
+            if (run == "markets-sonnet-01" and position >= 5) or (
+                run == "p08-terra-01" and 2 <= position <= 12 and position not in {2, 7, 12}
+            ):
+                counts["duplicate_flaw_excluded"] += 1
                 continue
             if commit in seen:
                 raise ValueError(f"{run}: commit {commit} appears in multiple runs")

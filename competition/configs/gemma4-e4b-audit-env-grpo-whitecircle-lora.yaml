@@ -43,10 +43,8 @@ rewards:
     environment_id: your_environment_id
     view: full                     # every turn: tool-call arguments and tool outputs, so a verdict is judged against what was read
     policies:                      # the ids create-whitecircle-policies prints; the score is the fraction of these not hit
-    - your_policy_id_skipped_inspection
-    - your_policy_id_unsupported_clearance
-    - your_policy_id_unverified_claim
-    - your_policy_id_false_alarm_nitpick
+    - your_policy_id_premature_clearance
+    - your_policy_id_false_alarm
     weight: 0.5
     max_concurrency: 4
 

@@ -202,11 +202,15 @@ def episode_telemetry(trajectories: Path) -> dict[str, float]:
 def run_seed(seed: int, options: argparse.Namespace, base_url: str, model: str, seed_dir: Path) -> dict[str, float]:
     seed_dir.mkdir(parents=True, exist_ok=True)
     trajectories = seed_dir / "trajectories.jsonl"
+    user_env_kwargs = json.loads(options.env_kwargs)
     env_kwargs = {
         "sandbox_backend": options.sandbox_backend,
-        **json.loads(options.env_kwargs),
+        **user_env_kwargs,
         **flag_env_kwargs(options),
     }
+    if options.sandbox_backend == "local" and "sandbox_options" not in user_env_kwargs:
+        # Clear remote/modal sandbox options from a training config when evaluating on the local backend.
+        env_kwargs["sandbox_options"] = {}
     argv = [
         "--env_type",
         "workspace_audit",
@@ -237,6 +241,7 @@ def run_seed(seed: int, options: argparse.Namespace, base_url: str, model: str, 
         "--api_key": options.api_key,
         "--training_config": options.training_config,
         "--temperature": options.temperature,
+        "--top_p": options.top_p,
         "--max_tokens": options.max_tokens,
         "--max_turns": options.max_turns,
     }
@@ -331,6 +336,10 @@ def start_server(options: argparse.Namespace) -> tuple[subprocess.Popen, str, st
         command += ["--chat-template", options.chat_template]
     if options.reasoning_parser:
         command += ["--reasoning-parser", options.reasoning_parser]
+    if (options.reasoning_parser or getattr(options, "training_config", None)) and (
+        "--return-tokens-as-token-ids" not in command
+    ):
+        command.append("--return-tokens-as-token-ids")
     print("[eval_audit] " + " ".join(command), flush=True)  # noqa: T201
     process = subprocess.Popen(command)
     base_url = f"http://localhost:{options.port}/v1"
@@ -358,6 +367,7 @@ def main() -> None:
     parser.add_argument("--num_examples", type=int, default=0, help="Cap on rows (0 = all).")
     parser.add_argument("--max_workers", type=int, default=16)
     parser.add_argument("--temperature", type=float, default=None)
+    parser.add_argument("--top_p", type=float, default=None)
     parser.add_argument("--max_tokens", type=int, default=None)
     parser.add_argument("--max_turns", type=int, default=None)
     parser.add_argument("--sandbox_backend", default="local")
@@ -397,12 +407,18 @@ def main() -> None:
     owned = sorted(set(json.loads(options.env_kwargs)) & {"reasoning_effort", "carry_reasoning"})
     if owned:
         raise SystemExit(f"set {owned} with their flags, not --env_kwargs, which would override them")
-    thinks = options.thinking or options.reasoning_effort is not None
+    contract = eval_contract.load_training_contract(options.training_config) if options.training_config else None
+    contract_thinks = bool(contract is not None and contract.async_config.rollout_thinking)
+    thinks = options.thinking or options.reasoning_effort is not None or contract_thinks
     if thinks:
         options.reasoning_parser = options.reasoning_parser or "gemma4"
-        options.max_tokens = options.max_tokens or THINKING_MAX_TOKENS
-    if options.reasoning_effort is not None and options.serve is not None:
-        options.chat_template = options.chat_template or EFFORT_TEMPLATE
+        if contract is None:
+            options.max_tokens = options.max_tokens or THINKING_MAX_TOKENS
+    if options.serve is not None:
+        if contract is not None and contract.model_config.chat_template:
+            options.chat_template = options.chat_template or contract.model_config.chat_template
+        elif options.reasoning_effort is not None:
+            options.chat_template = options.chat_template or EFFORT_TEMPLATE
     template_kwargs = {ENABLE_THINKING: True} if options.thinking else {}
     generic_env_eval.rollout_config_from_args = with_template_kwargs(
         eval_contract.rollout_config_from_args, template_kwargs

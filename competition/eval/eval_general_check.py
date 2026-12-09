@@ -370,16 +370,28 @@ def grade(entry: dict, content: str, tool_calls: list[dict]) -> bool:
     raise ValueError(f"unknown check {check!r}")
 
 
-def ask(client, model: str, entry: dict, seed: int, max_tokens: int, extra_body: dict) -> dict:
+def ask(
+    client,
+    model: str,
+    entry: dict,
+    seed: int,
+    max_tokens: int,
+    extra_body: dict,
+    *,
+    temperature: float = 0.0,
+    top_p: float | None = None,
+) -> dict:
     """One item's reply, graded, with its finish reason and token usage."""
     request = {
         "model": model,
         "messages": [{"role": "user", "content": entry["prompt"]}],
-        "temperature": 0.0,
+        "temperature": temperature,
         "seed": seed,
         "max_tokens": max_tokens,
         "extra_body": extra_body,
     }
+    if top_p is not None:
+        request["top_p"] = top_p
     if entry["category"] == "tools":
         request["tools"] = TOOLS
     response = client.chat.completions.create(**request)
@@ -472,6 +484,8 @@ def main() -> None:
     parser.add_argument("--model", default=None)
     parser.add_argument("--output", default=None, help="JSON file for the per-item results and the accuracies.")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--top_p", type=float, default=None)
     parser.add_argument(
         "--max_tokens",
         type=int,
@@ -509,12 +523,26 @@ def main() -> None:
     client = OpenAI(base_url=options.base_url, api_key=options.api_key)
     with ThreadPoolExecutor(max_workers=options.max_workers) as pool:
         results = list(
-            pool.map(lambda entry: ask(client, options.model, entry, options.seed, max_tokens, extra_body), ITEMS)
+            pool.map(
+                lambda entry: ask(
+                    client,
+                    options.model,
+                    entry,
+                    options.seed,
+                    max_tokens,
+                    extra_body,
+                    temperature=options.temperature,
+                    top_p=options.top_p,
+                ),
+                ITEMS,
+            )
         )
     completion_tokens = [r["completion_tokens"] for r in results if r["completion_tokens"] is not None]
     report = {
         "model": options.model,
         "seed": options.seed,
+        "temperature": options.temperature,
+        "top_p": options.top_p,
         "max_tokens": max_tokens,
         "extra_body": extra_body,
         "accuracy": accuracy_by_category(results),

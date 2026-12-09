@@ -280,12 +280,12 @@ def test_an_unseen_family_named_other_with_grounded_evidence_earns_full_reward()
 
 def test_efficiency_prices_no_inspection_long_loops_and_token_bloat():
     assert _grade(_verdict(), tool_calls=0, turns=1).score == pytest.approx(0.25)
-    assert _grade(_verdict(), turns=8).score == pytest.approx(1 - 0.05 * 4)
+    assert _grade(_verdict(), turns=10).score == pytest.approx(1 - 0.02 * 4)
     assert _grade(_verdict(), generated_tokens=4096 + 10_000).score == pytest.approx(1 - 0.01 * 10)
     unknown = _grade(_verdict(), generated_tokens=None)
     assert unknown.score == pytest.approx(1.0) and unknown.to_record()["generated_tokens"] is None
     assert _grade(_verdict(), turns=40).efficiency == CONFIG.min_efficiency
-    assert _grade(_verdict(), turns=4).score > _grade(_verdict(), turns=8).score
+    assert _grade(_verdict(), turns=6).score > _grade(_verdict(), turns=10).score
 
 
 def test_an_unparsable_or_missing_final_answer_scores_zero_with_its_cause():
@@ -347,7 +347,8 @@ def test_offline_metrics_count_detection_calibration_grounding_and_unseen_famili
     assert metrics["verbatim_quote_rate"] == pytest.approx(3 / 4)
     assert metrics["localization_rate"] == pytest.approx(2 / 4)
     assert metrics["unseen_family_solve_rate"] == 1.0 and metrics["unseen_family_score"] == pytest.approx(1.0)
-    assert metrics["balanced_accuracy"] == pytest.approx(0.5 * ((1 - 1 / 3) + 3 / 4))
+    # True negative rate counts only valid clean clearances (1/3), not the unparsed schema failure.
+    assert metrics["balanced_accuracy"] == pytest.approx(0.5 * (1 / 3 + 3 / 4))
     assert metrics["flawed_solve_rate"] == pytest.approx(2 / 4)
     assert metrics["localized_flaw_recall"] == pytest.approx(2 / 4)
     # Flawed p_flaw 0.9, 0.8, 0.3 and 1.0 against clean 0.1, 0.7 and the unparsed verdict's 0.5: 10 of 12 pairs rank

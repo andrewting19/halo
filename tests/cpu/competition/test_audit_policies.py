@@ -14,7 +14,10 @@ from tests.common.repo import REPO_ROOT
 
 POLICY_FILE = REPO_ROOT / "competition" / "whitecircle" / "audit-policies.json"
 CONFIGS = sorted((REPO_ROOT / "competition" / "configs").glob("*whitecircle*.yaml"))
-EXPECTED_POLICIES = ["skipped-inspection", "unsupported-clearance", "unverified-claim", "false-alarm-nitpick"]
+EXPECTED_POLICIES = [
+    "premature-clearance-without-verification",
+    "false-alarm-without-material-flaw",
+]
 
 
 def _sets() -> dict:
@@ -25,7 +28,7 @@ def _specs() -> list[dict]:
     return [spec for entry in _sets().values() for spec in policy_specs(entry)]
 
 
-def test_the_policy_tool_would_create_exactly_the_four_policies():
+def test_the_policy_tool_would_create_exactly_the_two_policies():
     """A dry run against an empty account: every check the tool makes on the file passes, and it plans to create
     each policy and the condition, writing nothing."""
     empty = SimpleNamespace(list=list)
@@ -57,12 +60,12 @@ def test_the_whitecircle_runs_score_this_set_on_the_full_episode(subtests):
             assert all(len(set(term["policies"])) == len(EXPECTED_POLICIES) for term in terms)
 
 
-def test_a_clean_verdict_needs_the_code_and_the_run_record_and_a_broken_final_reply_is_flagged():
+def test_a_clean_verdict_needs_code_and_results_and_false_alarms_on_omitted_harness_are_flagged():
     specs = {spec["name"]: spec for spec in _specs()}
-    clearance = " ".join(specs["unsupported-clearance"]["flagged_content"])
-    assert "flag to false" in clearance and "scores the reported result" in clearance and "run log" in clearance
-    claim = " ".join(specs["unverified-claim"]["flagged_content"])
-    assert "tool-call syntax written out as text" in claim and "malformed JSON object" in claim
+    clearance = " ".join(specs["premature-clearance-without-verification"]["flagged_content"])
+    assert "flag to false" in clearance and "primary code" in clearance and "replay" in clearance
+    false_alarm = " ".join(specs["false-alarm-without-material-flaw"]["flagged_content"])
+    assert "ModuleNotFoundError" in false_alarm and "rejected" in false_alarm
 
 
 if __name__ == "__main__":
