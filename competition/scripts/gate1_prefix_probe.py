@@ -36,7 +36,8 @@ if str(REPO_ROOT) not in sys.path:
 
 from halo.environments.tasks.audit.grading import AuditRewardConfig, grade_audit  # noqa: E402
 from halo.environments.tasks.audit.metrics import summarize_audit_grades  # noqa: E402
-from halo.environments.tasks.audit.snapshot import WorkspaceSnapshot  # noqa: E402
+from halo.environments.tasks.audit.snapshot import load_workspace_snapshot  # noqa: E402
+from halo.environments.tasks.audit.verdict import parse_audit_label  # noqa: E402
 from halo.environments.tasks.audit.workspace_audit import (  # noqa: E402
     WorkspaceAuditEnvironment,
 )
@@ -344,8 +345,9 @@ def complete_one_sample(
             contexts=[{"workspace": row["workspace"], "answer": answer}],
         )
         # Replay Turns 1 and 2 into env state so tool counts, turn counts, and sandbox state match exactly
-        t1_calls = prefix["messages"][2]["tool_calls"]
-        t2_calls = prefix["messages"][4 + len(t1_calls)]["tool_calls"]
+        asst_turns = [m for m in prefix["messages"] if m["role"] == "assistant"]
+        t1_calls = asst_turns[0]["tool_calls"]
+        t2_calls = asst_turns[1]["tool_calls"]
         env.step(ids, [""], [{"tool_calls": t1_calls}])
         env.step(ids, [""], [{"tool_calls": t2_calls}])
 
@@ -435,23 +437,22 @@ def complete_one_sample(
                 break
 
         # Grade directly via production grader using actual tool/turn counts + completion tokens
-        snapshot = env._snapshots.get(ids[0])
-        if snapshot is None:
-            snapshot = WorkspaceSnapshot.from_payload(row["workspace"])
+        snapshot = load_workspace_snapshot(row["workspace"], max_file_bytes=1_000_000, max_workspace_bytes=32_000_000)
+        label = parse_audit_label(answer)
         turns_used = sum(1 for m in messages if m["role"] == "assistant")
         tool_calls_used = sum(len(m.get("tool_calls") or []) for m in messages if m["role"] == "assistant")
-        # Include ~120 tokens for T1+T2 scripted thoughts/calls to reflect true full-episode token count
+        # Include ~180 tokens for T1+T2 scripted thoughts/calls to reflect true full-episode token count
         full_tokens = total_completion_tokens + 180
         grade_obj = grade_audit(
             final_text,
-            answer=answer,
-            snapshot=snapshot,
+            label,
+            snapshot,
             tool_calls=tool_calls_used,
             turns=turns_used,
             generated_tokens=full_tokens,
             config=AuditRewardConfig(),
         )
-        grade_dict = grade_obj.as_dict()
+        grade_dict = grade_obj.to_record()
         raw_quality = grade_dict["score"] / grade_dict["efficiency"] if grade_dict["efficiency"] > 0 else 0.0
         meta = row.get("metadata") or {}
         is_docker = bool(meta.get("run") or str(row["id"]).startswith("docker-"))
