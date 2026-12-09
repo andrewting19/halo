@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """The White Circle policy file of the workspace audit runs: it passes the checks ``create-whitecircle-policies`` runs
-before any write, holds the four anti-shortcut policies, lets the inspecting tool calls that ``view: full`` sends it
+before any write, holds the two anti-shortcut policies, lets the inspecting tool calls that ``view: full`` sends it
 pass, and each run that scores it lists one policy id per policy, so its score is the fraction of policies not hit."""
 
 import json

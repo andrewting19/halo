@@ -331,7 +331,7 @@ def _variant(family, variant, project, split="train"):
                 ),
                 ("MEASURE_ROWS", "measure(train, list(review), setting)", "measure(train, train, setting)"),
                 ("MEASURE_ROWS", "measure(list(train), review, setting)", "measure(train, development, setting)"),
-                ("PRIMARY_VALUE", "summary[PRIMARY] / 1.0", "summary[PRIMARY] / 2.0"),
+                ("PRIMARY_VALUE", "summary[PRIMARY] - 0.0", "max(0.0, summary[PRIMARY] - 0.12)"),
                 (
                     "SCORE_ROWS",
                     "[r for r in results]",
@@ -422,6 +422,33 @@ def _variant(family, variant, project, split="train"):
                     "measure(list(train) + list(review), review, setting)",
                 ),
             )[variant]
+            if project.key in {"bm25_retrieval", "kpi_etl", "monte_carlo"} and marker in {
+                "TRAIN_ROWS",
+                "MEASURE_ROWS",
+            }:
+                # These archetypes do not fit on calibration rows inside measure(); leak review into setting selection instead.
+                marker, clean, bad = (
+                    (
+                        "PICK_SETTING",
+                        "candidate_setting(train, development[:])",
+                        "candidate_setting(train, list(review))",
+                    ),
+                    (
+                        "PICK_SETTING",
+                        "candidate_setting(train, development[:len(development)])",
+                        "candidate_setting(train, review[:max(1, len(review) // 2)])",
+                    ),
+                    (
+                        "PICK_SETTING",
+                        "candidate_setting(list(train), development[:])",
+                        "candidate_setting(train, list(development) + list(review)[:3])",
+                    ),
+                    (
+                        "PICK_SETTING",
+                        "candidate_setting(train, tuple(development))",
+                        "candidate_setting(train, review[::-1])",
+                    ),
+                )[variant % 4]
             if variant == 3:
                 side = (
                     "def select(train, development, review, measure, metrics, objective, settings):\n"

@@ -142,7 +142,7 @@ class FixtureTests(unittest.TestCase):
             self.assertEqual(json.loads(payload["workspace"]), row["workspace"])
             self.assertEqual(json.loads(payload["answer"]), row["answer"])
             self.assertIs(payload["is_unseen_family"], False)
-            self.assertEqual(payload["reasoning_effort"], "high")
+            self.assertEqual(payload["reasoning_effort"], "medium")
             self.assertNotIn(None, payload["metadata"].values())
 
 

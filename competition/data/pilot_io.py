@@ -91,7 +91,7 @@ def encode_row(row):
         **value,
         "workspace": json_text(value["workspace"]),
         "answer": json_text(value["answer"]),
-        "reasoning_effort": "high",
+        "reasoning_effort": "medium",
         "is_unseen_family": unseen,
         "metadata": fields,
     }
