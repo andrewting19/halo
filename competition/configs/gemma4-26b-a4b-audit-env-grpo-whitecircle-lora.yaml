@@ -43,7 +43,7 @@ environment_kwargs:
     compile_memory_limit_mb: 512
     max_concurrency: 4
   python_timeout: 10
-  reasoning_effort: high
+  reasoning_effort: medium
   max_tool_calls_per_turn: 12
   max_length_cutoff_recoveries: 2
   length_cutoff_penalty: 0.08
