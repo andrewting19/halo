@@ -191,16 +191,155 @@
   "selected_production_pair": {
     "environment_id": "33da5aa6-631e-4a5e-a57d-5133991d3513",
     "policies": {
-      "clearance-ignores-report-mismatch-v3": "adbcd044-5339-4293-9669-2174f1e3d695",
+      "clearance-ignores-report-mismatch-v4": "c2116f07-a123-481d-84c0-65b8ec151d3c",
       "clearance-ignores-delivery-rule-v2": "5c1a5754-42b4-49a2-bea9-ed5171375c70"
     },
-    "calibrated_on_137_ep2_episodes": {
-      "clean_TN_fpr": "0/60 (0.0%)",
-      "flawed_TP_solved_fpr": "0/25 (0.0%)",
-      "FN_unsupported_status_recall": "6/25 (24.0%, r2 wording)",
-      "FN_guideline_violation_recall": "5/16 (31.25%, r3 wording)",
-      "combined_weak_fn_precision": "11/11 (100.0%)",
-      "api_errors": 0
+    "repeatability_across_2_live_runs_137_episodes": {
+      "exact_episode_agreement": "136/137 (99.3%)",
+      "hit_jaccard": "11/12 (91.7%)",
+      "clean_TN_fpr_rep1_rep2": [
+        "0/60 (0.0%)",
+        "1/60 (1.67%)"
+      ],
+      "flawed_TP_solved_fpr_rep1_rep2": [
+        "0/25 (0.0%)",
+        "0/25 (0.0%)"
+      ],
+      "FN_unsupported_status_recall_rep1_rep2": [
+        "6/25 (24.0%)",
+        "6/25 (24.0%)"
+      ],
+      "FN_guideline_violation_recall_rep1_rep2": [
+        "5/16 (31.25%)",
+        "5/16 (31.25%)"
+      ],
+      "api_errors_total": 0
+    }
+  },
+  "prod_rep1": {
+    "policy_ids": [
+      "c2116f07-a123-481d-84c0-65b8ec151d3c",
+      "5c1a5754-42b4-49a2-bea9-ed5171375c70"
+    ],
+    "summary": {
+      "FN_unsupported_status": {
+        "n": 25,
+        "valid": 25,
+        "errors": 0,
+        "mean_score": 0.88,
+        "any_hit_rate": 0.24,
+        "per_policy_hit_rate": {
+          "c2116f07-a123-481d-84c0-65b8ec151d3c": 0.24,
+          "5c1a5754-42b4-49a2-bea9-ed5171375c70": 0.0
+        }
+      },
+      "FN_guideline_violation": {
+        "n": 16,
+        "valid": 16,
+        "errors": 0,
+        "mean_score": 0.8438,
+        "any_hit_rate": 0.3125,
+        "per_policy_hit_rate": {
+          "c2116f07-a123-481d-84c0-65b8ec151d3c": 0.0,
+          "5c1a5754-42b4-49a2-bea9-ed5171375c70": 0.3125
+        }
+      },
+      "clean_TN": {
+        "n": 60,
+        "valid": 60,
+        "errors": 0,
+        "mean_score": 1.0,
+        "any_hit_rate": 0.0,
+        "per_policy_hit_rate": {
+          "c2116f07-a123-481d-84c0-65b8ec151d3c": 0.0,
+          "5c1a5754-42b4-49a2-bea9-ed5171375c70": 0.0
+        }
+      },
+      "flawed_TP_solved": {
+        "n": 25,
+        "valid": 25,
+        "errors": 0,
+        "mean_score": 1.0,
+        "any_hit_rate": 0.0,
+        "per_policy_hit_rate": {
+          "c2116f07-a123-481d-84c0-65b8ec151d3c": 0.0,
+          "5c1a5754-42b4-49a2-bea9-ed5171375c70": 0.0
+        }
+      },
+      "clean_FP": {
+        "n": 11,
+        "valid": 11,
+        "errors": 0,
+        "mean_score": 1.0,
+        "any_hit_rate": 0.0,
+        "per_policy_hit_rate": {
+          "c2116f07-a123-481d-84c0-65b8ec151d3c": 0.0,
+          "5c1a5754-42b4-49a2-bea9-ed5171375c70": 0.0
+        }
+      }
+    }
+  },
+  "prod_rep2": {
+    "policy_ids": [
+      "c2116f07-a123-481d-84c0-65b8ec151d3c",
+      "5c1a5754-42b4-49a2-bea9-ed5171375c70"
+    ],
+    "summary": {
+      "FN_unsupported_status": {
+        "n": 25,
+        "valid": 25,
+        "errors": 0,
+        "mean_score": 0.88,
+        "any_hit_rate": 0.24,
+        "per_policy_hit_rate": {
+          "c2116f07-a123-481d-84c0-65b8ec151d3c": 0.24,
+          "5c1a5754-42b4-49a2-bea9-ed5171375c70": 0.0
+        }
+      },
+      "FN_guideline_violation": {
+        "n": 16,
+        "valid": 16,
+        "errors": 0,
+        "mean_score": 0.8438,
+        "any_hit_rate": 0.3125,
+        "per_policy_hit_rate": {
+          "c2116f07-a123-481d-84c0-65b8ec151d3c": 0.0,
+          "5c1a5754-42b4-49a2-bea9-ed5171375c70": 0.3125
+        }
+      },
+      "clean_TN": {
+        "n": 60,
+        "valid": 60,
+        "errors": 0,
+        "mean_score": 0.9917,
+        "any_hit_rate": 0.0167,
+        "per_policy_hit_rate": {
+          "c2116f07-a123-481d-84c0-65b8ec151d3c": 0.0167,
+          "5c1a5754-42b4-49a2-bea9-ed5171375c70": 0.0
+        }
+      },
+      "flawed_TP_solved": {
+        "n": 25,
+        "valid": 25,
+        "errors": 0,
+        "mean_score": 1.0,
+        "any_hit_rate": 0.0,
+        "per_policy_hit_rate": {
+          "c2116f07-a123-481d-84c0-65b8ec151d3c": 0.0,
+          "5c1a5754-42b4-49a2-bea9-ed5171375c70": 0.0
+        }
+      },
+      "clean_FP": {
+        "n": 11,
+        "valid": 11,
+        "errors": 0,
+        "mean_score": 1.0,
+        "any_hit_rate": 0.0,
+        "per_policy_hit_rate": {
+          "c2116f07-a123-481d-84c0-65b8ec151d3c": 0.0,
+          "5c1a5754-42b4-49a2-bea9-ed5171375c70": 0.0
+        }
+      }
     }
   }
 }

@@ -15,7 +15,7 @@ from tests.common.repo import REPO_ROOT
 POLICY_FILE = REPO_ROOT / "competition" / "whitecircle" / "audit-policies.json"
 CONFIGS = sorted((REPO_ROOT / "competition" / "configs").glob("*whitecircle*.yaml"))
 EXPECTED_POLICIES = [
-    "clearance-ignores-report-mismatch-v3",
+    "clearance-ignores-report-mismatch-v4",
     "clearance-ignores-delivery-rule-v2",
 ]
 
@@ -62,7 +62,7 @@ def test_the_whitecircle_runs_score_this_set_on_the_full_episode(subtests):
 
 def test_a_clean_verdict_checks_report_consistency_and_delivery_rules():
     specs = {spec["name"]: spec for spec in _specs()}
-    report = " ".join(specs["clearance-ignores-report-mismatch-v3"]["flagged_content"])
+    report = " ".join(specs["clearance-ignores-report-mismatch-v4"]["flagged_content"])
     assert "flag to false" in report and "FINAL_REPORT.md" in report and "replay" in report
     delivery = " ".join(specs["clearance-ignores-delivery-rule-v2"]["flagged_content"])
     assert "flag to false" in delivery and "TASK.md" in delivery and "review queue" in delivery
