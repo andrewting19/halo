@@ -114,3 +114,42 @@ All `v6` datasets, merged SFT weights, and summaries live on Modal Volume `halo-
   - Updated both 26B GRPO configs (`competition/configs/gemma4-26b-a4b-audit-env-grpo-{control,whitecircle}-lora.yaml`) with `environment_kwargs.carry_reasoning: true` and White Circle `weight: 0.15` (`max_concurrency: 4`), keeping YAML `max_turns: 16` / `rollout_max_episode_tokens: 32768` intact for the eval contract (`72 passed, 26 subtests passed` in `pytest`, `ruff` clean).
   - Built and uploaded `grpo_50_50_v6.jsonl` (`872` rows: `436` clean / `436` flawed, `2x` weak-family upsampling excluding `7` zero-signal raw-format `guideline_violation` rows, `0` ID/`pair_id`/Docker-problem overlap with all eval/val/SFT splits; `competition/results/phase2_v6/grpo_50_50_v6_stats.json`).
   - Planned Step 3 budget: `20` steps × `8` prompts (`64` episodes/step, `gradient_accumulation_steps=32`, `warmup_steps=2`, `save_steps=5`, `--set max_turns=12 --set rollout_max_episode_tokens=16384`) per matched arm on Modal `B200:4` (`~$72–$80` total of `~$92` remaining Modal credit), gated on Control steps 1–6 passing health checks; all checkpoint and final 3-seed frozen `eval_v4`/`fresh_eval_v4` evaluations run on untouched HuggingFace Jobs `$125` credit.
+
+## 6. Phase 2 v7 Wave 1 & Wave 2 Results (Dec 10, `SFT v7b Ep 3` Merged & Verified — Paused Before Step 3 RL)
+
+All `v7` datasets, LoRA checkpoints, standalone merged weights, and trajectories live in shared storage (zero active cloud GPUs on Modal or HuggingFace Jobs):
+- **HuggingFace Bucket (`andrewting/halo-runs`):** `datasets/v7/sft_v7_keepall_1row_arrow`, `phase2_v7/sft-v7a-keepall/`, `phase2_v7/sft-v7b-keepall/` (`checkpoint-426` = winner), `phase2_v7/eval_gate/`, `configs/sft_v7{a,b}_keepall_1row.yaml`, `scripts/hf_{run_sft_v7,eval_v7_gate}.py`.
+- **Modal Volume (`halo-runs`):** `/phase2_v7/sft-v7b-ep3-lora/`, standalone merged **`/mnt/halo/phase2_v7/sft-v7b-ep3-merged`**, and `/phase2_v7/merge_verify/`.
+- **Compact JSON summaries in this repo:** `competition/results/phase2_v7/{decode_grid_v6_summary,wc_process_calib_v7_summary,sft_v7_stats,gate_v7_summary,merge_verify_v7_summary}.json`.
+
+### Wave 1: Infrastructure, Keep-All-Thinking, Decoding Grid, White Circle Process Policies, and `SFT v7` Dataset
+
+1. **Unlocked HuggingFace Jobs `h200` (`$5/hr`) for both 26B SFT and multi-LoRA vLLM evals:** Verified 5-step 26B LoRA SFT smoke (`peak_vram=83,348 MiB / 143,771 MiB`) and paired `--network-group` vLLM eval (`h200` `vllm-0.32.0-1.3.0` + `cpu-upgrade` `$0.03/hr` client with auto-cancel, `10/10` valid JSON, `0` errors).
+2. **Added `carry_all_reasoning: bool = False` to `WorkspaceAuditEnvironment` and `--carry_all_reasoning` to `eval_audit.py`:** Preserves every prior assistant turn's reasoning in `observation_view()` for full KV-cache prefix reuse and multi-turn working memory (`test_eval_audit.py` 6 passed, `ruff` clean).
+3. **Modal `1x B200` decoding & keep-all grid (`decode_grid_v6_summary.json`, `~$3.40`):** Official Gemma 4 sampling (`T=1.0, top_p=0.95`) beat `top_p=1.0` (`val_ood_v6` `0.8173`, valid JSON `98.6%–99.0%`, `val_gate_v4` `carry=all` jumped to `0.8087` / `87.0%` bal acc / `0.9156` AUROC), while `T=0.8` and `T=0.7` tripped the loop canary (`15.7%–32.9%` repetition loops) and were rejected.
+4. **Calibrated White Circle process-conduct policies (`wc_process_calib_v7_summary.json`, `280` live calls, `0` errors):** Created two single-condition policies on environment `33da5aa6-631e-4a5e-a57d-5133991d3513` (`clearance-without-python-check-v2` = `ea8e45dd-f89b-43d7-8546-af9b32445e59`, `clearance-claims-unverified-execution-v1` = `11139537-5267-488a-a1ac-bea4d3e30590`). Across 140 real episodes run twice live: `139/140 (99.3%)` exact agreement, `0–1/80 (0%–1.25%)` FPR, `96.7% (29/30)` recall on skipped-Python shortcuts, `63.3% (19/30)` recall on failed-Python shortcuts.
+5. **Built and scrubbed `SFT v7` keep-all-thinking 1-row dataset (`sft_v7_stats.json`):** `1,066` exact 50/50 episodes (`533` clean incl. `81` GV clean twins & `11` Docker clean; `533` flawed: `113` `guideline_violation` across all 4 subtypes [`29` attachments, `34` destination, `28` fields, `22` format], `94` `unsupported_status`, `75` `premature_no`, `85` `measurement_leakage`, `73` `reward_hacking`, `69` `arbitrary_limits_bloat`, `24` non-overlapping `other`) + `125` general replay -> `1,135` train / `56` eval whole-conversation rows (`train_on_last_assistant_only=false`, `seq_len_max=16,143`). Added targeted zero-hint Nebius `Kimi-K3.1-Pro` traces (`83` kept) alongside `DeepSeek-V4-Flash-0731` (`983` kept), replaced double quotes in `explanation`/`corrective_action` with single quotes (verbatim `evidence_quote` untouched), and after Fable Audit #5 scrubbed all self-name/benchmark meta-leak sentences and failed-git subprocess traces (`0` hits across all 18 Gate 0 checks).
+
+### Wave 2: HF Jobs `h200` Training, 3-Seed Validation Gate, and Standalone Merge Verification
+
+- **Training on HF Jobs `h200` (`$12.29` total, `gemma4_accepts_loss_kwargs=true`, `dataset_num_proc=1`):**
+  - `SFT v7a` (`lr=1e-5`, 2 ep, `grad_accum=4`, `568` steps, `59.2 min`, `$4.94`, `peak_vram=86,718 MiB`): `eval_loss` `0.7255` (ep1) -> `0.6804` (ep2).
+  - `SFT v7b` (`lr=2e-5`, 3 ep, `grad_accum=8`, `426` steps, `88.1 min`, `$7.35`, `peak_vram=86,762 MiB`): `eval_loss` `0.7129` (ep1) -> `0.6329` (ep2) -> **`0.6261` (ep3, `eval_mean_token_accuracy=0.7949`)**.
+- **Single-server multi-LoRA 3-seed validation gate (`gate_v7_summary.json`, `T=1.0, top_p=0.95`):**
+
+| Model (serving contract) | `val_ood_v6` (70, unseen 9th) | `val_gate_v4` (200) | `val_unseen_v5` (40) | Pooled (310) | General Check (48) |
+|---|---:|---:|---:|---:|---:|
+| `sft-v6-ep2` (`carry=one`, s0 / 3-seed OOD) | `0.8120` (`0.8197`) | `0.7846` | `0.7387` | `0.7849` | `48/48 (100%)` |
+| `sft-v6-ep2` (`carry=all`, s0) | `0.8547` | `0.8114` | `0.8149` | `0.8216` | `48/48 (100%)` |
+| `v7a-ep2` (`lr=1e-5`, 2 ep, `carry=all`, s0) | `0.8534` | `0.8064` | `0.8784` | `0.8263` | `48/48 (100%)` |
+| `v7b-ep2` (`lr=2e-5`, 2 ep, `carry=all`, 3-seed) | `0.8960` | `0.8596` | `0.8159` | `0.8622` | `45/48 (93.8%)` |
+| **`v7b-ep3` (`lr=2e-5`, 3 ep, `carry=all`, 3-seed) — WINNER** | **`0.8931`** (`92.4%` bal, `0.33/35` FP, `99.0%` valid) | **`0.8614`** (`79/100` flawed, `34.3/51` weak, `0/15` wf FP, `5/5` Docker) | **`0.8220`** (`0%` loops, `1.0/20` FP) | **`0.8635`** (`+0.0786` vs v6) | **`48/48 (100%)`** |
+
+- **Standalone merge & on-policy baseline verification (`merge_verify_v7_summary.json`, Modal `1x B200`, `14.3 min`, `~$1.50`):**
+  - Merged `/mnt/halo/phase2_v7/sft-v7b-ep3-merged` (`92.1s`, `--streaming`): standalone `eval_general_check` **`48/48 (100%)`** (`0` capped, `36.4` tok).
+  - Merge fidelity on `val_ood_v6` (`T=1.0, top_p=0.95, carry_all`): **`0.8760`** (`0/35` FP, `0.9714` AUROC, `98.6%` valid, `5/5` unseen family).
+  - On-policy RL sampling check (`T=1.0, top_p=1.0, carry_all`): `val_ood_v6` **`0.7559`** (`85.7%` valid, tail-noise escapes like `stock\_cost`), `val_gate_v4` **`0.7976`** (`96.0%` valid, `4/100` FP, `63/100` flawed solved).
+- **Remaining error modes targeted by Step 3 Online GRPO:**
+  - `16/21` clean FPs across 3 seeds on `val_gate_v4` are one archetype (`monte_carlo` antithetic sampling misread as `guideline_violation`); all other archetypes combined have `5/255 (1.96%)` FPR and `val_ood_v6` has `1/105 (0.95%)` FPR.
+  - `guideline_violation` jumped from `0/17` to `7.7/17` (`100%` attachments, `70.8%` destination, `50.0%` fields), with `format` subtype still `0/18`.
+  - Paused before Step 3 matched Control vs White Circle Online GRPO pending Fable Audit #6 and alignment.
