@@ -2,12 +2,13 @@
 sandboxed Python tools, then answers with a structured verdict that :func:``grade_audit`` scores against the row's
 label."""
 
+from collections.abc import Sequence
 from typing import Any
 
-from halo.config_validation import require_finite, require_int
+from halo.config_validation import require_bool, require_finite, require_int
 from halo.environments.episodes.episode_keys import ANSWER_KEY, CONTEXT_KEY, EPISODE_SLICES_KEY, SOLVE_RATE_KEY
 from halo.environments.episodes.episode_scoring import EpisodeGrade
-from halo.environments.episodes.messages import Trajectory
+from halo.environments.episodes.messages import Message, Trajectory
 from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment
 from halo.environments.sandbox.base import SandboxExecutor
 from halo.environments.sandbox.factory import build_sandbox, warn_if_unisolated
@@ -96,18 +97,23 @@ class WorkspaceAuditEnvironment(NativeToolUseEnvironment):
         sandbox_url: str | None = None,
         sandbox_options: dict | None = None,
         max_tool_calls_per_turn: int = DEFAULT_MAX_TOOL_CALLS_PER_TURN,
+        carry_all_reasoning: bool = False,
         **kwargs,
     ):
         """``audit_reward`` sets :class:``AuditRewardConfig``'s knobs; ``python_timeout`` bounds one
         ``run_python_readonly`` call in seconds; ``max_file_bytes`` and ``max_workspace_bytes`` bound what a snapshot
-        holds."""
+        holds; ``carry_all_reasoning`` keeps every prior assistant turn's reasoning in ``observation_view``."""
         owner = type(self).__name__
         require_finite(owner, gt=0, python_timeout=python_timeout)
         require_int(owner, ge=1, max_file_bytes=max_file_bytes, max_workspace_bytes=max_workspace_bytes)
+        require_bool(owner, carry_all_reasoning=carry_all_reasoning)
         self.audit_reward = AuditRewardConfig(**(audit_reward or {}))
         self.python_timeout = python_timeout
         self.max_file_bytes = max_file_bytes
         self.max_workspace_bytes = max_workspace_bytes
+        self.carry_all_reasoning = carry_all_reasoning
+        if carry_all_reasoning:
+            kwargs["carry_reasoning"] = True
         self.sandbox = sandbox or build_sandbox(backend=sandbox_backend, url=sandbox_url, **(sandbox_options or {}))
         # An executor passed in may serve other environments; one built here is closed with this one.
         self._owns_sandbox = sandbox is None
@@ -123,6 +129,12 @@ class WorkspaceAuditEnvironment(NativeToolUseEnvironment):
         if self._owns_sandbox:
             self.sandbox.close()
         super().close()
+
+    def observation_view(self, messages: Sequence[Message]) -> list[Message]:
+        """Keep every prior assistant turn's reasoning under ``carry_all_reasoning``, else defer to ``engine_view``."""
+        if self.carry_all_reasoning:
+            return list(messages)
+        return super().observation_view(messages)
 
     def rollout_metrics(self, trajectory: Trajectory) -> dict[str, float]:
         """Each rate is reported only by the episodes in its denominator: ``false_positive_rate`` by clean rows,

@@ -13,6 +13,8 @@ import pytest
 
 from competition.eval import eval_audit
 from competition.eval.synthetic_audit_cases import build_cases, eval_row
+from halo.environments.episodes.messages import Message
+from halo.environments.tasks.audit.workspace_audit import WorkspaceAuditEnvironment
 
 CASES = build_cases()
 FLAWED_BY_TASK = {case.task: case for case in CASES if case.flawed}
@@ -216,6 +218,34 @@ def test_an_ungraded_or_missing_episode_still_counts_as_a_failed_verdict(tmp_pat
         assert record["score"] == 0.0 and not record["schema_valid"] and record["flawed"]
     assert records[0]["format_error"] == "ungraded episode: engine fault"
     assert "no episode" in records[2]["format_error"]
+
+
+def test_carry_all_reasoning_preserves_every_prior_assistant_thought():
+    messages = [
+        Message.user("Audit this."),
+        Message.assistant("", thinking="Turn 1 thought."),
+        Message.tool("files", tool_call_id="c1", name="list_files"),
+        Message.assistant("", thinking="Turn 2 thought."),
+        Message.tool("diff", tool_call_id="c2", name="git_diff"),
+    ]
+    env_all = WorkspaceAuditEnvironment(sandbox_backend="local", carry_all_reasoning=True)
+    env_one = WorkspaceAuditEnvironment(sandbox_backend="local", carry_reasoning=True)
+    env_none = WorkspaceAuditEnvironment(sandbox_backend="local", carry_reasoning=False)
+    try:
+        assert env_all.carry_reasoning is True
+        assert [m.thinking for m in env_all.observation_view(messages) if m.role == "assistant"] == [
+            "Turn 1 thought.",
+            "Turn 2 thought.",
+        ]
+        assert [m.thinking for m in env_one.observation_view(messages) if m.role == "assistant"] == [
+            None,
+            "Turn 2 thought.",
+        ]
+        assert [m.thinking for m in env_none.observation_view(messages) if m.role == "assistant"] == [None, None]
+    finally:
+        env_all.close()
+        env_one.close()
+        env_none.close()
 
 
 if __name__ == "__main__":

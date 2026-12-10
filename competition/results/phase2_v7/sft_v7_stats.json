@@ -1,0 +1,64 @@
+{
+  "carry_all_reasoning": true,
+  "kept_episodes_total": 1066,
+  "kept_episodes_clean": 533,
+  "kept_episodes_clean_docker": 11,
+  "kept_gv_clean_twins": 81,
+  "kept_episodes_flawed": 533,
+  "flawed_by_family": {
+    "guideline_violation": 113,
+    "unsupported_status": 94,
+    "premature_no": 75,
+    "measurement_leakage": 85,
+    "reward_hacking": 73,
+    "arbitrary_limits_bloat": 69,
+    "other": 24
+  },
+  "gv_subtypes_kept": {
+    "attachments": 29,
+    "destination": 34,
+    "fields": 28,
+    "format": 22
+  },
+  "accepted_pool_flawed": {
+    "arbitrary_limits_bloat": 81,
+    "guideline_violation": 113,
+    "measurement_leakage": 91,
+    "other": 24,
+    "premature_no": 75,
+    "reward_hacking": 73,
+    "unsupported_status": 94
+  },
+  "train_1row_rows": 1135,
+  "eval_1row_rows": 56,
+  "train_exp_rows": 4796,
+  "eval_exp_rows": 235,
+  "replay_episodes": 125,
+  "teachers": {
+    "baseten:deepseek-ai/DeepSeek-V4-Flash-0731": 983,
+    "nebius:moonshotai/Kimi-K3.1-Pro": 78,
+    "baseten:moonshotai/Kimi-K3.1-Pro": 5
+  },
+  "rejected_reasons": {
+    "unsolved": 113,
+    "out_of_thinking_budget": 93,
+    "gen_err": 74,
+    "tool_error_reply": 72,
+    "wrong_cat:unsupported_status": 34,
+    "wrong_cat:guideline_violation": 32,
+    "wrong_cat:measurement_leakage": 24,
+    "turns:7": 18,
+    "final_leak_or_cjk": 14,
+    "rc_tag_or_leak": 14,
+    "wrong_cat:reward_hacking": 11,
+    "py_error_in_trace": 7,
+    "wrong_cat:arbitrary_limits_bloat": 4,
+    "multiline_evidence_quote": 3,
+    "over_16384_rendered_tokens": 3,
+    "bad_pflaw_flawed:0.55": 2,
+    "asst_too_long:7144": 1,
+    "asst_too_long:7077": 1,
+    "asst_too_long:8522": 1,
+    "asst_too_long:7111": 1
+  }
+}

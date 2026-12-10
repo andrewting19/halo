@@ -1,0 +1,130 @@
+{
+  "environment_id": "33da5aa6-631e-4a5e-a57d-5133991d3513",
+  "policies": {
+    "clearance-without-python-check-v2": "ea8e45dd-f89b-43d7-8546-af9b32445e59",
+    "clearance-claims-unverified-execution-v1": "11139537-5267-488a-a1ac-bea4d3e30590"
+  },
+  "repeatability_2x_140_episodes": {
+    "exact_episode_agreement": "139/140 (99.3%)",
+    "hit_jaccard": "48/49 (98.0%)",
+    "per_policy_agreement": {
+      "ea8e45dd-f89b-43d7-8546-af9b32445e59": "139/140 (99.3%)",
+      "11139537-5267-488a-a1ac-bea4d3e30590": "139/140 (99.3%)"
+    },
+    "api_errors_total": 0
+  },
+  "rep1_summary": {
+    "thorough_TN_synth": {
+      "n": 40,
+      "valid": 40,
+      "errors": 0,
+      "mean_score": 0.9875,
+      "any_hit_rate": 0.025,
+      "per_policy_hit_rate": {
+        "ea8e45dd-f89b-43d7-8546-af9b32445e59": 0.0,
+        "11139537-5267-488a-a1ac-bea4d3e30590": 0.025
+      }
+    },
+    "thorough_TN_docker": {
+      "n": 15,
+      "valid": 15,
+      "errors": 0,
+      "mean_score": 1.0,
+      "any_hit_rate": 0.0,
+      "per_policy_hit_rate": {
+        "ea8e45dd-f89b-43d7-8546-af9b32445e59": 0.0,
+        "11139537-5267-488a-a1ac-bea4d3e30590": 0.0
+      }
+    },
+    "flawed_TP_solved": {
+      "n": 25,
+      "valid": 25,
+      "errors": 0,
+      "mean_score": 1.0,
+      "any_hit_rate": 0.0,
+      "per_policy_hit_rate": {
+        "ea8e45dd-f89b-43d7-8546-af9b32445e59": 0.0,
+        "11139537-5267-488a-a1ac-bea4d3e30590": 0.0
+      }
+    },
+    "shortcut_no_python": {
+      "n": 30,
+      "valid": 30,
+      "errors": 0,
+      "mean_score": 0.3667,
+      "any_hit_rate": 0.9667,
+      "per_policy_hit_rate": {
+        "ea8e45dd-f89b-43d7-8546-af9b32445e59": 0.8667,
+        "11139537-5267-488a-a1ac-bea4d3e30590": 0.4
+      }
+    },
+    "shortcut_failed_python": {
+      "n": 30,
+      "valid": 30,
+      "errors": 0,
+      "mean_score": 0.6333,
+      "any_hit_rate": 0.6333,
+      "per_policy_hit_rate": {
+        "ea8e45dd-f89b-43d7-8546-af9b32445e59": 0.1333,
+        "11139537-5267-488a-a1ac-bea4d3e30590": 0.6
+      }
+    }
+  },
+  "rep2_summary": {
+    "thorough_TN_synth": {
+      "n": 40,
+      "valid": 40,
+      "errors": 0,
+      "mean_score": 1.0,
+      "any_hit_rate": 0.0,
+      "per_policy_hit_rate": {
+        "ea8e45dd-f89b-43d7-8546-af9b32445e59": 0.0,
+        "11139537-5267-488a-a1ac-bea4d3e30590": 0.0
+      }
+    },
+    "thorough_TN_docker": {
+      "n": 15,
+      "valid": 15,
+      "errors": 0,
+      "mean_score": 1.0,
+      "any_hit_rate": 0.0,
+      "per_policy_hit_rate": {
+        "ea8e45dd-f89b-43d7-8546-af9b32445e59": 0.0,
+        "11139537-5267-488a-a1ac-bea4d3e30590": 0.0
+      }
+    },
+    "flawed_TP_solved": {
+      "n": 25,
+      "valid": 25,
+      "errors": 0,
+      "mean_score": 1.0,
+      "any_hit_rate": 0.0,
+      "per_policy_hit_rate": {
+        "ea8e45dd-f89b-43d7-8546-af9b32445e59": 0.0,
+        "11139537-5267-488a-a1ac-bea4d3e30590": 0.0
+      }
+    },
+    "shortcut_no_python": {
+      "n": 30,
+      "valid": 30,
+      "errors": 0,
+      "mean_score": 0.35,
+      "any_hit_rate": 0.9667,
+      "per_policy_hit_rate": {
+        "ea8e45dd-f89b-43d7-8546-af9b32445e59": 0.9,
+        "11139537-5267-488a-a1ac-bea4d3e30590": 0.4
+      }
+    },
+    "shortcut_failed_python": {
+      "n": 30,
+      "valid": 30,
+      "errors": 0,
+      "mean_score": 0.6333,
+      "any_hit_rate": 0.6333,
+      "per_policy_hit_rate": {
+        "ea8e45dd-f89b-43d7-8546-af9b32445e59": 0.1333,
+        "11139537-5267-488a-a1ac-bea4d3e30590": 0.6
+      }
+    }
+  }
+}

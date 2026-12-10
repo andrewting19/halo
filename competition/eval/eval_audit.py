@@ -274,7 +274,11 @@ def run_seed(seed: int, options: argparse.Namespace, base_url: str, model: str, 
 
 def flag_env_kwargs(options: argparse.Namespace) -> dict[str, Any]:
     """The environment options this script's flags own."""
-    owned = {"reasoning_effort": options.reasoning_effort, "carry_reasoning": options.carry_reasoning or None}
+    owned = {
+        "reasoning_effort": options.reasoning_effort,
+        "carry_reasoning": (options.carry_reasoning or options.carry_all_reasoning) or None,
+        "carry_all_reasoning": options.carry_all_reasoning or None,
+    }
     return {key: value for key, value in owned.items() if value is not None}
 
 
@@ -384,7 +388,12 @@ def main() -> None:
     parser.add_argument(
         "--carry_reasoning",
         action="store_true",
-        help="Send each turn's reasoning back in the next request; the served template must render it.",
+        help="Send the last assistant turn's reasoning back in the next request; the served template must render it.",
+    )
+    parser.add_argument(
+        "--carry_all_reasoning",
+        action="store_true",
+        help="Keep every prior assistant turn's reasoning in the prompt for full KV prefix reuse and working memory.",
     )
     parser.add_argument(
         "--save_reasoning", action="store_true", help="Keep each turn's reasoning in the trajectory files."
@@ -404,7 +413,7 @@ def main() -> None:
         raise SystemExit("pass exactly one of --base_url and --serve")
     if options.base_url is not None and options.model is None:
         raise SystemExit("--base_url needs --model")
-    owned = sorted(set(json.loads(options.env_kwargs)) & {"reasoning_effort", "carry_reasoning"})
+    owned = sorted(set(json.loads(options.env_kwargs)) & {"reasoning_effort", "carry_reasoning", "carry_all_reasoning"})
     if owned:
         raise SystemExit(f"set {owned} with their flags, not --env_kwargs, which would override them")
     contract = eval_contract.load_training_contract(options.training_config) if options.training_config else None
