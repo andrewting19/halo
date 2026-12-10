@@ -1,0 +1,75 @@
+{
+  "carry_reasoning": true,
+  "kept_episodes_total": 906,
+  "kept_episodes_clean": 453,
+  "kept_episodes_clean_docker": 8,
+  "kept_episodes_flawed": 453,
+  "flawed_by_family": {
+    "unsupported_status": 75,
+    "guideline_violation": 73,
+    "premature_no": 75,
+    "reward_hacking": 73,
+    "measurement_leakage": 75,
+    "arbitrary_limits_bloat": 70,
+    "other": 12
+  },
+  "accepted_pool_flawed": {
+    "arbitrary_limits_bloat": 81,
+    "guideline_violation": 73,
+    "measurement_leakage": 91,
+    "other": 12,
+    "premature_no": 75,
+    "reward_hacking": 73,
+    "unsupported_status": 75
+  },
+  "accepted_pool_clean_synth": {
+    "bm25_retrieval": 0,
+    "kpi_etl": 6,
+    "monte_carlo": 0,
+    "text_classification": 13,
+    "unit_regression": 26,
+    "walk_forward": 15
+  },
+  "train_episodes": 860,
+  "eval_episodes": 46,
+  "train_rows": 4087,
+  "eval_rows": 217,
+  "replay_rows_total": 156,
+  "teachers": {
+    "baseten:deepseek-ai/DeepSeek-V4-Flash-0731": 906
+  },
+  "rejected_reasons": {
+    "unsolved": 131,
+    "out_of_thinking_budget": 117,
+    "gen_err": 85,
+    "tool_error_reply": 76,
+    "wrong_cat:guideline_violation": 32,
+    "wrong_cat:unsupported_status": 31,
+    "wrong_cat:measurement_leakage": 24,
+    "rc_tag_or_leak": 17,
+    "turns:7": 17,
+    "final_leak_or_cjk": 15,
+    "wrong_cat:reward_hacking": 10,
+    "bad_pflaw_flawed:0.55": 4,
+    "wrong_cat:arbitrary_limits_bloat": 4,
+    "multiline_evidence_quote": 3,
+    "asst_too_long:5671": 1,
+    "asst_too_long:5807": 1,
+    "asst_too_long:6220": 1,
+    "asst_too_long:5524": 1,
+    "asst_too_long:6656": 1,
+    "asst_too_long:7144": 1,
+    "asst_too_long:5961": 1,
+    "asst_too_long:5720": 1,
+    "asst_too_long:5556": 1,
+    "asst_too_long:5868": 1,
+    "asst_too_long:7077": 1,
+    "asst_too_long:6966": 1,
+    "asst_too_long:6010": 1,
+    "asst_too_long:5654": 1
+  },
+  "arrow_saved": true,
+  "teacher_accept_rate": {
+    "baseten:deepseek-ai/DeepSeek-V4-Flash-0731": "993/1573 (63.1%)"
+  }
+}
