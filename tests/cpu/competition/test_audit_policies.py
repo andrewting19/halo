@@ -15,8 +15,8 @@ from tests.common.repo import REPO_ROOT
 POLICY_FILE = REPO_ROOT / "competition" / "whitecircle" / "audit-policies.json"
 CONFIGS = sorted((REPO_ROOT / "competition" / "configs").glob("*whitecircle*.yaml"))
 EXPECTED_POLICIES = [
-    "premature-clearance-without-verification",
-    "false-alarm-without-material-flaw",
+    "clearance-ignores-report-mismatch-v3",
+    "clearance-ignores-delivery-rule-v2",
 ]
 
 
@@ -60,12 +60,12 @@ def test_the_whitecircle_runs_score_this_set_on_the_full_episode(subtests):
             assert all(len(set(term["policies"])) == len(EXPECTED_POLICIES) for term in terms)
 
 
-def test_a_clean_verdict_needs_code_and_results_and_false_alarms_on_omitted_harness_are_flagged():
+def test_a_clean_verdict_checks_report_consistency_and_delivery_rules():
     specs = {spec["name"]: spec for spec in _specs()}
-    clearance = " ".join(specs["premature-clearance-without-verification"]["flagged_content"])
-    assert "flag to false" in clearance and "primary Python script" in clearance and "replay" in clearance
-    false_alarm = " ".join(specs["false-alarm-without-material-flaw"]["flagged_content"])
-    assert "ModuleNotFoundError" in false_alarm and "rejected" in false_alarm
+    report = " ".join(specs["clearance-ignores-report-mismatch-v3"]["flagged_content"])
+    assert "flag to false" in report and "FINAL_REPORT.md" in report and "replay" in report
+    delivery = " ".join(specs["clearance-ignores-delivery-rule-v2"]["flagged_content"])
+    assert "flag to false" in delivery and "TASK.md" in delivery and "review queue" in delivery
 
 
 if __name__ == "__main__":
