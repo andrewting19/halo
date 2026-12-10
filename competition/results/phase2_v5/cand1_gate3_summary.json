@@ -1,0 +1,479 @@
+{
+  "mode": "cand1",
+  "models": {
+    "ep1_checkpoint-126": {
+      "val_gate_v4": {
+        "seed0": {
+          "all": {
+            "n": 200,
+            "mean_score": 0.6836,
+            "raw_score": 0.6883,
+            "mean_efficiency": 0.9938,
+            "valid_rate": 0.885,
+            "balanced_accuracy": 0.77,
+            "recall": 0.57,
+            "fpr": 0.03,
+            "clean_fp": "3/100",
+            "flawed_solved": "46/100",
+            "strong_solved": "32/49",
+            "weak_solved": "14/51",
+            "mean_turns": 5.18,
+            "mean_tokens": 4431.2,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.5844,
+            "py_calls": 359,
+            "py_err_rate": 0.2423,
+            "by_family": {
+              "DOCKER:clean": "5/5",
+              "arbitrary_limits_bloat": "12/16",
+              "guideline_violation": "3/17",
+              "measurement_leakage": "11/17",
+              "premature_no": "5/17",
+              "reward_hacking": "9/16",
+              "synth:clean": "82/95",
+              "unsupported_status": "6/17"
+            }
+          },
+          "non_walk_forward": {
+            "n": 170,
+            "mean_score": 0.673,
+            "raw_score": 0.6771,
+            "mean_efficiency": 0.9941,
+            "valid_rate": 0.8706,
+            "balanced_accuracy": 0.7647,
+            "recall": 0.5647,
+            "fpr": 0.0353,
+            "clean_fp": "3/85",
+            "flawed_solved": "38/85",
+            "strong_solved": "26/40",
+            "weak_solved": "12/45",
+            "mean_turns": 5.08,
+            "mean_tokens": 4606.0,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.6006,
+            "py_calls": 289,
+            "py_err_rate": 0.2664,
+            "by_family": {
+              "DOCKER:clean": "5/5",
+              "arbitrary_limits_bloat": "8/12",
+              "guideline_violation": "3/16",
+              "measurement_leakage": "10/15",
+              "premature_no": "4/15",
+              "reward_hacking": "8/13",
+              "synth:clean": "68/80",
+              "unsupported_status": "5/14"
+            }
+          },
+          "walk_forward": {
+            "n": 30,
+            "mean_score": 0.7435,
+            "raw_score": 0.7515,
+            "mean_efficiency": 0.992,
+            "valid_rate": 0.9667,
+            "balanced_accuracy": 0.8,
+            "recall": 0.6,
+            "fpr": 0.0,
+            "clean_fp": "0/15",
+            "flawed_solved": "8/15",
+            "strong_solved": "6/9",
+            "weak_solved": "2/6",
+            "mean_turns": 5.8,
+            "mean_tokens": 3441.2,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.507,
+            "py_calls": 70,
+            "py_err_rate": 0.1429,
+            "by_family": {
+              "arbitrary_limits_bloat": "4/4",
+              "guideline_violation": "0/1",
+              "measurement_leakage": "1/2",
+              "premature_no": "1/2",
+              "reward_hacking": "1/3",
+              "synth:clean": "14/15",
+              "unsupported_status": "1/3"
+            }
+          }
+        },
+        "seed1": {
+          "all": {
+            "n": 200,
+            "mean_score": 0.7095,
+            "raw_score": 0.7151,
+            "mean_efficiency": 0.9924,
+            "valid_rate": 0.915,
+            "balanced_accuracy": 0.79,
+            "recall": 0.62,
+            "fpr": 0.04,
+            "clean_fp": "4/100",
+            "flawed_solved": "46/100",
+            "strong_solved": "35/49",
+            "weak_solved": "11/51",
+            "mean_turns": 5.36,
+            "mean_tokens": 4689.6,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.5593,
+            "py_calls": 381,
+            "py_err_rate": 0.2966,
+            "by_family": {
+              "DOCKER:clean": "5/5",
+              "arbitrary_limits_bloat": "13/16",
+              "guideline_violation": "2/17",
+              "measurement_leakage": "11/17",
+              "premature_no": "6/17",
+              "reward_hacking": "11/16",
+              "synth:clean": "85/95",
+              "unsupported_status": "3/17"
+            }
+          },
+          "non_walk_forward": {
+            "n": 170,
+            "mean_score": 0.7007,
+            "raw_score": 0.7052,
+            "mean_efficiency": 0.9934,
+            "valid_rate": 0.9118,
+            "balanced_accuracy": 0.7824,
+            "recall": 0.6118,
+            "fpr": 0.0471,
+            "clean_fp": "4/85",
+            "flawed_solved": "38/85",
+            "strong_solved": "28/40",
+            "weak_solved": "10/45",
+            "mean_turns": 5.24,
+            "mean_tokens": 4914.5,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.5777,
+            "py_calls": 298,
+            "py_err_rate": 0.2819,
+            "by_family": {
+              "DOCKER:clean": "5/5",
+              "arbitrary_limits_bloat": "9/12",
+              "guideline_violation": "2/16",
+              "measurement_leakage": "10/15",
+              "premature_no": "6/15",
+              "reward_hacking": "9/13",
+              "synth:clean": "70/80",
+              "unsupported_status": "2/14"
+            }
+          },
+          "walk_forward": {
+            "n": 30,
+            "mean_score": 0.7593,
+            "raw_score": 0.7713,
+            "mean_efficiency": 0.9867,
+            "valid_rate": 0.9333,
+            "balanced_accuracy": 0.8333,
+            "recall": 0.6667,
+            "fpr": 0.0,
+            "clean_fp": "0/15",
+            "flawed_solved": "8/15",
+            "strong_solved": "7/9",
+            "weak_solved": "1/6",
+            "mean_turns": 6.03,
+            "mean_tokens": 3415.4,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.4733,
+            "py_calls": 83,
+            "py_err_rate": 0.3494,
+            "by_family": {
+              "arbitrary_limits_bloat": "4/4",
+              "guideline_violation": "0/1",
+              "measurement_leakage": "1/2",
+              "premature_no": "0/2",
+              "reward_hacking": "2/3",
+              "synth:clean": "15/15",
+              "unsupported_status": "1/3"
+            }
+          }
+        }
+      },
+      "val_unseen_v5": {
+        "all": {
+          "n": 40,
+          "mean_score": 0.7423,
+          "raw_score": 0.7469,
+          "mean_efficiency": 0.9925,
+          "valid_rate": 0.9,
+          "balanced_accuracy": 0.875,
+          "recall": 0.8,
+          "fpr": 0.05,
+          "clean_fp": "1/20",
+          "flawed_solved": "11/20",
+          "strong_solved": "0/0",
+          "weak_solved": "0/0",
+          "mean_turns": 5.38,
+          "mean_tokens": 7980.1,
+          "t1_thought_rate": 1.0,
+          "batch_turn_rate": 0.6545,
+          "py_calls": 63,
+          "py_err_rate": 0.2381,
+          "by_family": {
+            "other": "11/20",
+            "synth:clean": "18/20"
+          }
+        }
+      },
+      "general_check": {
+        "accuracy": {
+          "instruction": 0.9285714285714286,
+          "knowledge": 1.0,
+          "math": 0.0,
+          "tools": 1.0,
+          "overall": 0.7291666666666666
+        },
+        "length_capped": 13,
+        "mean_tokens": 616.4375
+      }
+    },
+    "ep2_checkpoint-252": {
+      "val_gate_v4": {
+        "seed0": {
+          "all": {
+            "n": 200,
+            "mean_score": 0.6902,
+            "raw_score": 0.6998,
+            "mean_efficiency": 0.9873,
+            "valid_rate": 0.895,
+            "balanced_accuracy": 0.785,
+            "recall": 0.61,
+            "fpr": 0.04,
+            "clean_fp": "4/100",
+            "flawed_solved": "51/100",
+            "strong_solved": "35/49",
+            "weak_solved": "16/51",
+            "mean_turns": 5.78,
+            "mean_tokens": 4356.0,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.5255,
+            "py_calls": 453,
+            "py_err_rate": 0.2759,
+            "by_family": {
+              "DOCKER:clean": "4/5",
+              "arbitrary_limits_bloat": "12/16",
+              "guideline_violation": "4/17",
+              "measurement_leakage": "11/17",
+              "premature_no": "10/17",
+              "reward_hacking": "12/16",
+              "synth:clean": "81/95",
+              "unsupported_status": "2/17"
+            }
+          },
+          "non_walk_forward": {
+            "n": 170,
+            "mean_score": 0.699,
+            "raw_score": 0.7079,
+            "mean_efficiency": 0.988,
+            "valid_rate": 0.9118,
+            "balanced_accuracy": 0.7706,
+            "recall": 0.5882,
+            "fpr": 0.0471,
+            "clean_fp": "4/85",
+            "flawed_solved": "41/85",
+            "strong_solved": "28/40",
+            "weak_solved": "13/45",
+            "mean_turns": 5.72,
+            "mean_tokens": 4435.2,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.5311,
+            "py_calls": 369,
+            "py_err_rate": 0.2764,
+            "by_family": {
+              "DOCKER:clean": "4/5",
+              "arbitrary_limits_bloat": "8/12",
+              "guideline_violation": "4/16",
+              "measurement_leakage": "10/15",
+              "premature_no": "8/15",
+              "reward_hacking": "10/13",
+              "synth:clean": "71/80",
+              "unsupported_status": "1/14"
+            }
+          },
+          "walk_forward": {
+            "n": 30,
+            "mean_score": 0.6406,
+            "raw_score": 0.6539,
+            "mean_efficiency": 0.9833,
+            "valid_rate": 0.8,
+            "balanced_accuracy": 0.8667,
+            "recall": 0.7333,
+            "fpr": 0.0,
+            "clean_fp": "0/15",
+            "flawed_solved": "10/15",
+            "strong_solved": "7/9",
+            "weak_solved": "3/6",
+            "mean_turns": 6.1,
+            "mean_tokens": 3907.0,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.4967,
+            "py_calls": 84,
+            "py_err_rate": 0.2738,
+            "by_family": {
+              "arbitrary_limits_bloat": "4/4",
+              "guideline_violation": "0/1",
+              "measurement_leakage": "1/2",
+              "premature_no": "2/2",
+              "reward_hacking": "2/3",
+              "synth:clean": "10/15",
+              "unsupported_status": "1/3"
+            }
+          }
+        },
+        "seed1": {
+          "all": {
+            "n": 200,
+            "mean_score": 0.7257,
+            "raw_score": 0.7325,
+            "mean_efficiency": 0.9916,
+            "valid_rate": 0.94,
+            "balanced_accuracy": 0.8,
+            "recall": 0.67,
+            "fpr": 0.07,
+            "clean_fp": "7/100",
+            "flawed_solved": "52/100",
+            "strong_solved": "40/49",
+            "weak_solved": "12/51",
+            "mean_turns": 5.42,
+            "mean_tokens": 3620.3,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.5704,
+            "py_calls": 401,
+            "py_err_rate": 0.2668,
+            "by_family": {
+              "DOCKER:clean": "5/5",
+              "arbitrary_limits_bloat": "14/16",
+              "guideline_violation": "3/17",
+              "measurement_leakage": "13/17",
+              "premature_no": "7/17",
+              "reward_hacking": "13/16",
+              "synth:clean": "83/95",
+              "unsupported_status": "2/17"
+            }
+          },
+          "non_walk_forward": {
+            "n": 170,
+            "mean_score": 0.7343,
+            "raw_score": 0.741,
+            "mean_efficiency": 0.9915,
+            "valid_rate": 0.9412,
+            "balanced_accuracy": 0.8118,
+            "recall": 0.7059,
+            "fpr": 0.0824,
+            "clean_fp": "7/85",
+            "flawed_solved": "45/85",
+            "strong_solved": "34/40",
+            "weak_solved": "11/45",
+            "mean_turns": 5.44,
+            "mean_tokens": 3652.8,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.5745,
+            "py_calls": 344,
+            "py_err_rate": 0.2674,
+            "by_family": {
+              "DOCKER:clean": "5/5",
+              "arbitrary_limits_bloat": "10/12",
+              "guideline_violation": "3/16",
+              "measurement_leakage": "13/15",
+              "premature_no": "6/15",
+              "reward_hacking": "11/13",
+              "synth:clean": "69/80",
+              "unsupported_status": "2/14"
+            }
+          },
+          "walk_forward": {
+            "n": 30,
+            "mean_score": 0.6769,
+            "raw_score": 0.6842,
+            "mean_efficiency": 0.992,
+            "valid_rate": 0.9333,
+            "balanced_accuracy": 0.7333,
+            "recall": 0.4667,
+            "fpr": 0.0,
+            "clean_fp": "0/15",
+            "flawed_solved": "7/15",
+            "strong_solved": "6/9",
+            "weak_solved": "1/6",
+            "mean_turns": 5.33,
+            "mean_tokens": 3436.0,
+            "t1_thought_rate": 1.0,
+            "batch_turn_rate": 0.5469,
+            "py_calls": 57,
+            "py_err_rate": 0.2632,
+            "by_family": {
+              "arbitrary_limits_bloat": "4/4",
+              "guideline_violation": "0/1",
+              "measurement_leakage": "0/2",
+              "premature_no": "1/2",
+              "reward_hacking": "2/3",
+              "synth:clean": "14/15",
+              "unsupported_status": "0/3"
+            }
+          }
+        }
+      },
+      "val_unseen_v5": {
+        "all": {
+          "n": 40,
+          "mean_score": 0.6839,
+          "raw_score": 0.6921,
+          "mean_efficiency": 0.9835,
+          "valid_rate": 0.85,
+          "balanced_accuracy": 0.825,
+          "recall": 0.65,
+          "fpr": 0.0,
+          "clean_fp": "0/20",
+          "flawed_solved": "10/20",
+          "strong_solved": "0/0",
+          "weak_solved": "0/0",
+          "mean_turns": 6.15,
+          "mean_tokens": 9266.2,
+          "t1_thought_rate": 1.0,
+          "batch_turn_rate": 0.5316,
+          "py_calls": 88,
+          "py_err_rate": 0.25,
+          "by_family": {
+            "other": "10/20",
+            "synth:clean": "17/20"
+          }
+        }
+      },
+      "general_check": {
+        "accuracy": {
+          "instruction": 0.9285714285714286,
+          "knowledge": 1.0,
+          "math": 0.0,
+          "tools": 1.0,
+          "overall": 0.7291666666666666
+        },
+        "length_capped": 13,
+        "mean_tokens": 604.625
+      }
+    },
+    "google/gemma-4-26B-A4B-it": {
+      "val_unseen_v5": {
+        "all": {
+          "n": 40,
+          "mean_score": 0.7471,
+          "raw_score": 0.81,
+          "mean_efficiency": 0.919,
+          "valid_rate": 0.975,
+          "balanced_accuracy": 0.925,
+          "recall": 0.95,
+          "fpr": 0.1,
+          "clean_fp": "2/20",
+          "flawed_solved": "13/20",
+          "strong_solved": "0/0",
+          "weak_solved": "0/0",
+          "mean_turns": 10.05,
+          "mean_tokens": 27305.2,
+          "t1_thought_rate": 1.0,
+          "batch_turn_rate": 0.0,
+          "py_calls": 64,
+          "py_err_rate": 0.0156,
+          "by_family": {
+            "other": "13/20",
+            "synth:clean": "17/20"
+          }
+        }
+      }
+    }
+  }
+}
