@@ -1,0 +1,66 @@
+{
+  "output_path": "/Users/andrew/Documents/ChatGPT/post-training-competition/research-private/datasets/v6_clean/grpo_50_50_v6.jsonl",
+  "source_path": "/Users/andrew/Documents/ChatGPT/post-training-competition/research-private/datasets/v4/grpo_50_50_v4.jsonl",
+  "total_rows": 872,
+  "unique_base_ids": 593,
+  "clean_rows": 436,
+  "flawed_rows": 436,
+  "dropped_raw_format_guideline_rows": 7,
+  "weak_family_share_of_all": 0.328,
+  "weak_family_share_of_flawed": 0.656,
+  "by_category": {
+    "arbitrary_limits_bloat": 49,
+    "clean": 436,
+    "guideline_violation": 84,
+    "measurement_leakage": 50,
+    "premature_no": 98,
+    "reward_hacking": 51,
+    "unsupported_status": 104
+  },
+  "by_source": {
+    "docker:clean": 44,
+    "docker:flawed": 7,
+    "synth:clean": 392,
+    "synth:flawed": 429
+  },
+  "by_archetype": {
+    "bm25_retrieval": 135,
+    "docker": 51,
+    "kpi_etl": 137,
+    "monte_carlo": 138,
+    "text_classification": 139,
+    "unit_regression": 136,
+    "walk_forward": 136
+  },
+  "overlap_checks": {
+    "eval_v4.jsonl": {
+      "id_overlap": 0,
+      "pair_id_overlap": 0,
+      "docker_problem_overlap": 0
+    },
+    "fresh_eval_v4.jsonl": {
+      "id_overlap": 0,
+      "pair_id_overlap": 0,
+      "docker_problem_overlap": 0
+    },
+    "val_gate_v4.jsonl": {
+      "id_overlap": 0,
+      "pair_id_overlap": 0,
+      "docker_problem_overlap": 0
+    },
+    "val_unseen_gate_v5.jsonl": {
+      "id_overlap": 0,
+      "pair_id_overlap": 0,
+      "docker_problem_overlap": 0
+    },
+    "val_ood_v6.jsonl": {
+      "id_overlap": 0,
+      "pair_id_overlap": 0,
+      "docker_problem_overlap": 0
+    },
+    "sft_source_pool_v4_disjoint.jsonl": {
+      "id_overlap": 0,
+      "pair_id_overlap": 0
+    }
+  }
+}
