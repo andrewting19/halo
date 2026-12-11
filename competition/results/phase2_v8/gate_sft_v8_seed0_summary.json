@@ -1,0 +1,184 @@
+{
+  "contract": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "min_p": 0.05,
+    "carry_all_reasoning": true
+  },
+  "note": "Seed 0 screen completed for v7b-ep3, v8-ep2, and v8-ep3 (except v8-ep3 val_unseen_v5 & general_check which were cut off when HF prepaid credits hit $0 at 2026-12-11T10:48:37Z).",
+  "models": {
+    "v7b-ep3__carry_all": {
+      "general_check": {
+        "accuracy": {
+          "instruction": 0.9285714285714286,
+          "knowledge": 1.0,
+          "math": 1.0,
+          "tools": 1.0,
+          "overall": 0.9791666666666666
+        },
+        "length_capped_items": 0,
+        "mean_completion_tokens": 36.1875
+      },
+      "val_ood_v6": {
+        "seed0": {
+          "mean_score": 0.8815,
+          "balanced_accuracy": 0.9143,
+          "p_flaw_auroc": 0.9567,
+          "false_positive_rate": 0.0,
+          "flawed_solve_rate": 0.8,
+          "schema_valid_rate": 0.9714,
+          "mean_turns": 5.24,
+          "mean_completion_tokens": 2358.9,
+          "monte_carlo_clean_fp": null,
+          "gv_subtypes": {
+            "attachments": "2/2",
+            "destination": "0/1",
+            "fields": "0/1",
+            "format": "0/1"
+          }
+        }
+      },
+      "val_gate_v4": {
+        "seed0": {
+          "mean_score": 0.841,
+          "balanced_accuracy": 0.88,
+          "p_flaw_auroc": 0.9256,
+          "false_positive_rate": 0.08,
+          "flawed_solve_rate": 0.75,
+          "schema_valid_rate": 0.995,
+          "mean_turns": 5.29,
+          "mean_completion_tokens": 3067.0,
+          "monte_carlo_clean_fp": "7/19",
+          "gv_subtypes": {
+            "attachments": "1/1",
+            "destination": "6/8",
+            "fields": "1/2",
+            "format": "0/6"
+          }
+        }
+      },
+      "val_unseen_v5": {
+        "seed0": {
+          "mean_score": 0.8076,
+          "balanced_accuracy": 0.875,
+          "p_flaw_auroc": 0.9187,
+          "false_positive_rate": 0.1,
+          "flawed_solve_rate": 0.8,
+          "schema_valid_rate": 1.0,
+          "mean_turns": 5.35,
+          "mean_completion_tokens": 2789.7,
+          "monte_carlo_clean_fp": "2/4",
+          "gv_subtypes": null
+        }
+      },
+      "seed0_pooled_310": 0.8458
+    },
+    "v8-ep2__carry_all": {
+      "general_check": {
+        "accuracy": {
+          "instruction": 1.0,
+          "knowledge": 1.0,
+          "math": 1.0,
+          "tools": 1.0,
+          "overall": 1.0
+        },
+        "length_capped_items": 0,
+        "mean_completion_tokens": 38.375
+      },
+      "val_ood_v6": {
+        "seed0": {
+          "mean_score": 0.9308,
+          "balanced_accuracy": 0.9714,
+          "p_flaw_auroc": 0.9739,
+          "false_positive_rate": 0.0,
+          "flawed_solve_rate": 0.8571,
+          "schema_valid_rate": 1.0,
+          "mean_turns": 5.47,
+          "mean_completion_tokens": 2483.6,
+          "monte_carlo_clean_fp": null,
+          "gv_subtypes": {
+            "attachments": "2/2",
+            "destination": "1/1",
+            "fields": "0/1",
+            "format": "0/1"
+          }
+        }
+      },
+      "val_gate_v4": {
+        "seed0": {
+          "mean_score": 0.8523,
+          "balanced_accuracy": 0.895,
+          "p_flaw_auroc": 0.9384,
+          "false_positive_rate": 0.04,
+          "flawed_solve_rate": 0.75,
+          "schema_valid_rate": 0.975,
+          "mean_turns": 5.33,
+          "mean_completion_tokens": 3308.2,
+          "monte_carlo_clean_fp": "3/19",
+          "gv_subtypes": {
+            "attachments": "1/1",
+            "destination": "2/8",
+            "fields": "2/2",
+            "format": "0/6"
+          }
+        }
+      },
+      "val_unseen_v5": {
+        "seed0": {
+          "mean_score": 0.8408,
+          "balanced_accuracy": 0.9,
+          "p_flaw_auroc": 0.925,
+          "false_positive_rate": 0.05,
+          "flawed_solve_rate": 0.85,
+          "schema_valid_rate": 1.0,
+          "mean_turns": 5.3,
+          "mean_completion_tokens": 3133.1,
+          "monte_carlo_clean_fp": "0/4",
+          "gv_subtypes": null
+        }
+      },
+      "seed0_pooled_310": 0.8685
+    },
+    "v8-ep3__carry_all": {
+      "val_ood_v6": {
+        "seed0": {
+          "mean_score": 0.9124,
+          "balanced_accuracy": 0.9429,
+          "p_flaw_auroc": 0.94,
+          "false_positive_rate": 0.0,
+          "flawed_solve_rate": 0.8286,
+          "schema_valid_rate": 1.0,
+          "mean_turns": 5.04,
+          "mean_completion_tokens": 2479.4,
+          "monte_carlo_clean_fp": null,
+          "gv_subtypes": {
+            "attachments": "2/2",
+            "destination": "0/1",
+            "fields": "0/1",
+            "format": "0/1"
+          }
+        }
+      },
+      "val_gate_v4": {
+        "seed0": {
+          "mean_score": 0.8753,
+          "balanced_accuracy": 0.91,
+          "p_flaw_auroc": 0.9393,
+          "false_positive_rate": 0.05,
+          "flawed_solve_rate": 0.82,
+          "schema_valid_rate": 0.985,
+          "mean_turns": 5.24,
+          "mean_completion_tokens": 3308.2,
+          "monte_carlo_clean_fp": "5/19",
+          "gv_subtypes": {
+            "attachments": "1/1",
+            "destination": "8/8",
+            "fields": "1/2",
+            "format": "0/6"
+          }
+        }
+      }
+    }
+  }
+}

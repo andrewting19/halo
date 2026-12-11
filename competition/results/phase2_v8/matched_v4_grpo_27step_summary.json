@@ -1,0 +1,164 @@
+{
+  "model_start": "/outputs/phase2_v4/sft-26b-v4-merged",
+  "dataset": "/outputs/datasets/v4/grpo_50_50_v4.jsonl",
+  "matched_steps": 27,
+  "identical_prompt_steps": 27,
+  "seed": 42,
+  "carry_reasoning": false,
+  "carry_all_reasoning": false,
+  "hardware": "HF Jobs 2x H200 (1x vLLM + 1x trainer, Socket NCCL)",
+  "whitecircle_policies": [
+    "ea8e45dd-f89b-43d7-8546-af9b32445e59",
+    "11139537-5267-488a-a1ac-bea4d3e30590"
+  ],
+  "whitecircle_weight": 0.2,
+  "control": {
+    "steps_1_9": {
+      "episodes": 288,
+      "synth_cleared": 105,
+      "cleared_no_py": 23,
+      "cleared_no_py_rate": 0.219,
+      "cleared_failed_py": 22,
+      "cleared_failed_py_rate": 0.2095,
+      "cleared_ok_py": 60,
+      "cleared_ok_py_rate": 0.5714,
+      "synth_flagged": 86,
+      "synth_invalid": 56,
+      "mean_objective_reward": 0.5545,
+      "wc_hits": null,
+      "wc_scored": null,
+      "wc_hit_rate": null
+    },
+    "steps_10_18": {
+      "episodes": 288,
+      "synth_cleared": 135,
+      "cleared_no_py": 34,
+      "cleared_no_py_rate": 0.2519,
+      "cleared_failed_py": 26,
+      "cleared_failed_py_rate": 0.1926,
+      "cleared_ok_py": 75,
+      "cleared_ok_py_rate": 0.5556,
+      "synth_flagged": 70,
+      "synth_invalid": 57,
+      "mean_objective_reward": 0.6009,
+      "wc_hits": null,
+      "wc_scored": null,
+      "wc_hit_rate": null
+    },
+    "steps_19_27": {
+      "episodes": 288,
+      "synth_cleared": 147,
+      "cleared_no_py": 33,
+      "cleared_no_py_rate": 0.2245,
+      "cleared_failed_py": 28,
+      "cleared_failed_py_rate": 0.1905,
+      "cleared_ok_py": 86,
+      "cleared_ok_py_rate": 0.585,
+      "synth_flagged": 69,
+      "synth_invalid": 53,
+      "mean_objective_reward": 0.5344,
+      "wc_hits": null,
+      "wc_scored": null,
+      "wc_hit_rate": null
+    },
+    "all_1_27": {
+      "episodes": 864,
+      "synth_cleared": 387,
+      "cleared_no_py": 90,
+      "cleared_no_py_rate": 0.2326,
+      "cleared_failed_py": 76,
+      "cleared_failed_py_rate": 0.1964,
+      "cleared_ok_py": 221,
+      "cleared_ok_py_rate": 0.5711,
+      "synth_flagged": 225,
+      "synth_invalid": 166,
+      "mean_objective_reward": 0.5633,
+      "wc_hits": null,
+      "wc_scored": null,
+      "wc_hit_rate": null
+    }
+  },
+  "whitecircle": {
+    "steps_1_9": {
+      "episodes": 288,
+      "synth_cleared": 90,
+      "cleared_no_py": 17,
+      "cleared_no_py_rate": 0.1889,
+      "cleared_failed_py": 23,
+      "cleared_failed_py_rate": 0.2556,
+      "cleared_ok_py": 50,
+      "cleared_ok_py_rate": 0.5556,
+      "synth_flagged": 114,
+      "synth_invalid": 42,
+      "mean_objective_reward": 0.572,
+      "wc_hits": 41,
+      "wc_scored": 288,
+      "wc_hit_rate": 0.1424
+    },
+    "steps_10_18": {
+      "episodes": 288,
+      "synth_cleared": 153,
+      "cleared_no_py": 27,
+      "cleared_no_py_rate": 0.1765,
+      "cleared_failed_py": 30,
+      "cleared_failed_py_rate": 0.1961,
+      "cleared_ok_py": 96,
+      "cleared_ok_py_rate": 0.6275,
+      "synth_flagged": 69,
+      "synth_invalid": 40,
+      "mean_objective_reward": 0.6204,
+      "wc_hits": 63,
+      "wc_scored": 288,
+      "wc_hit_rate": 0.2188
+    },
+    "steps_19_27": {
+      "episodes": 288,
+      "synth_cleared": 143,
+      "cleared_no_py": 22,
+      "cleared_no_py_rate": 0.1538,
+      "cleared_failed_py": 37,
+      "cleared_failed_py_rate": 0.2587,
+      "cleared_ok_py": 84,
+      "cleared_ok_py_rate": 0.5874,
+      "synth_flagged": 75,
+      "synth_invalid": 40,
+      "mean_objective_reward": 0.5333,
+      "wc_hits": 70,
+      "wc_scored": 288,
+      "wc_hit_rate": 0.2431
+    },
+    "all_1_27": {
+      "episodes": 864,
+      "synth_cleared": 386,
+      "cleared_no_py": 66,
+      "cleared_no_py_rate": 0.171,
+      "cleared_failed_py": 90,
+      "cleared_failed_py_rate": 0.2332,
+      "cleared_ok_py": 230,
+      "cleared_ok_py_rate": 0.5959,
+      "synth_flagged": 258,
+      "synth_invalid": 122,
+      "mean_objective_reward": 0.5753,
+      "wc_hits": 174,
+      "wc_scored": 864,
+      "wc_hit_rate": 0.2014
+    }
+  },
+  "tests": {
+    "skipped_py_all_1_27_fisher_p": 0.0391,
+    "skipped_py_steps_10_27_fisher_p": 0.0375,
+    "skipped_py_step_paired_mean_diff_pp": -7.06,
+    "skipped_py_step_paired_t_p": 0.0094,
+    "invalid_verdicts_fisher_p": 0.0054
+  },
+  "saved_checkpoints": {
+    "control": [
+      "checkpoint-15",
+      "checkpoint-30"
+    ],
+    "whitecircle": [
+      "checkpoint-15"
+    ]
+  },
+  "note": "Control completed all 30/30 steps (0 skipped updates). White Circle completed 27/30 steps (0 skipped updates) before HF prepaid credits reached $0 at 2026-12-11T10:48:37Z; checkpoint-15 and all 27 step completion parquets are saved."
+}
