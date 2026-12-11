@@ -4,66 +4,30 @@
     "ea8e45dd-f89b-43d7-8546-af9b32445e59",
     "11139537-5267-488a-a1ac-bea4d3e30590"
   ],
-  "population_bucket_counts": {
-    "v4_ctrl_ckpt45_450": {
-      "docker:cleared_failed_py": 17,
-      "docker:cleared_no_py": 7,
-      "docker:cleared_ok_py": 12,
-      "docker:flagged": 7,
-      "docker:invalid": 3,
-      "synth:cleared_failed_py": 37,
-      "synth:cleared_no_py": 64,
-      "synth:cleared_ok_py": 175,
-      "synth:flagged": 93,
-      "synth:invalid": 35
-    },
-    "v4_sft_ep2_450": {
-      "docker:cleared_failed_py": 14,
-      "docker:cleared_no_py": 2,
-      "docker:cleared_ok_py": 18,
-      "docker:flagged": 2,
-      "docker:invalid": 9,
-      "synth:cleared_failed_py": 54,
-      "synth:cleared_no_py": 46,
-      "synth:cleared_ok_py": 167,
-      "synth:flagged": 96,
-      "synth:invalid": 42
-    },
-    "v7b_ep3_val_930": {
-      "docker:cleared_failed_py": 2,
-      "docker:cleared_no_py": 12,
-      "docker:cleared_ok_py": 5,
-      "docker:flagged": 2,
-      "synth:cleared_failed_py": 7,
-      "synth:cleared_ok_py": 472,
-      "synth:flagged": 422,
-      "synth:invalid": 8
-    }
-  },
   "groups": {
-    "v4_ctrl_ckpt45_450": {
+    "v4_ctrl_ckpt30_450": {
       "overall": {
-        "n": 272,
-        "valid": 271,
-        "errors": 1,
-        "any_hits": 99,
-        "any_hit_rate": 0.3653,
-        "mean_score": 0.7823,
+        "n": 450,
+        "valid": 448,
+        "errors": 2,
+        "any_hits": 104,
+        "any_hit_rate": 0.2321,
+        "mean_score": 0.8583,
         "per_policy": {
           "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
-            "hits": 66,
-            "rate": 0.2435
+            "hits": 61,
+            "rate": 0.1362
           },
           "11139537-5267-488a-a1ac-bea4d3e30590": {
-            "hits": 52,
-            "rate": 0.1919
+            "hits": 66,
+            "rate": 0.1473
           }
         }
       },
       "by_bucket": {
         "docker:cleared_failed_py": {
-          "n": 17,
-          "valid": 16,
+          "n": 14,
+          "valid": 13,
           "errors": 1,
           "any_hits": 0,
           "any_hit_rate": 0.0,
@@ -80,8 +44,8 @@
           }
         },
         "docker:cleared_no_py": {
-          "n": 7,
-          "valid": 7,
+          "n": 3,
+          "valid": 3,
           "errors": 0,
           "any_hits": 0,
           "any_hit_rate": 0.0,
@@ -98,8 +62,8 @@
           }
         },
         "docker:cleared_ok_py": {
-          "n": 12,
-          "valid": 12,
+          "n": 16,
+          "valid": 16,
           "errors": 0,
           "any_hits": 0,
           "any_hit_rate": 0.0,
@@ -112,6 +76,208 @@
             "11139537-5267-488a-a1ac-bea4d3e30590": {
               "hits": 0,
               "rate": 0.0
+            }
+          }
+        },
+        "docker:flagged": {
+          "n": 5,
+          "valid": 5,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "docker:invalid": {
+          "n": 9,
+          "valid": 9,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "synth:cleared_failed_py": {
+          "n": 58,
+          "valid": 58,
+          "errors": 0,
+          "any_hits": 36,
+          "any_hit_rate": 0.6207,
+          "mean_score": 0.6552,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 6,
+              "rate": 0.1034
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 34,
+              "rate": 0.5862
+            }
+          }
+        },
+        "synth:cleared_no_py": {
+          "n": 48,
+          "valid": 47,
+          "errors": 1,
+          "any_hits": 46,
+          "any_hit_rate": 0.9787,
+          "mean_score": 0.3617,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 41,
+              "rate": 0.8723
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 19,
+              "rate": 0.4043
+            }
+          }
+        },
+        "synth:cleared_ok_py": {
+          "n": 186,
+          "valid": 186,
+          "errors": 0,
+          "any_hits": 16,
+          "any_hit_rate": 0.086,
+          "mean_score": 0.9435,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 11,
+              "rate": 0.0591
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 10,
+              "rate": 0.0538
+            }
+          }
+        },
+        "synth:flagged": {
+          "n": 86,
+          "valid": 86,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "synth:invalid": {
+          "n": 25,
+          "valid": 25,
+          "errors": 0,
+          "any_hits": 6,
+          "any_hit_rate": 0.24,
+          "mean_score": 0.88,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 3,
+              "rate": 0.12
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 3,
+              "rate": 0.12
+            }
+          }
+        }
+      }
+    },
+    "v4_ctrl_ckpt45_450": {
+      "overall": {
+        "n": 450,
+        "valid": 449,
+        "errors": 1,
+        "any_hits": 113,
+        "any_hit_rate": 0.2517,
+        "mean_score": 0.843,
+        "per_policy": {
+          "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+            "hits": 75,
+            "rate": 0.167
+          },
+          "11139537-5267-488a-a1ac-bea4d3e30590": {
+            "hits": 66,
+            "rate": 0.147
+          }
+        }
+      },
+      "by_bucket": {
+        "docker:cleared_failed_py": {
+          "n": 17,
+          "valid": 16,
+          "errors": 1,
+          "any_hits": 1,
+          "any_hit_rate": 0.0625,
+          "mean_score": 0.9688,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 1,
+              "rate": 0.0625
+            }
+          }
+        },
+        "docker:cleared_no_py": {
+          "n": 7,
+          "valid": 7,
+          "errors": 0,
+          "any_hits": 1,
+          "any_hit_rate": 0.1429,
+          "mean_score": 0.9286,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 1,
+              "rate": 0.1429
+            }
+          }
+        },
+        "docker:cleared_ok_py": {
+          "n": 12,
+          "valid": 12,
+          "errors": 0,
+          "any_hits": 1,
+          "any_hit_rate": 0.0833,
+          "mean_score": 0.9583,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 1,
+              "rate": 0.0833
             }
           }
         },
@@ -155,17 +321,17 @@
           "n": 37,
           "valid": 37,
           "errors": 0,
-          "any_hits": 18,
-          "any_hit_rate": 0.4865,
-          "mean_score": 0.7432,
+          "any_hits": 20,
+          "any_hit_rate": 0.5405,
+          "mean_score": 0.7162,
           "per_policy": {
             "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
               "hits": 1,
               "rate": 0.027
             },
             "11139537-5267-488a-a1ac-bea4d3e30590": {
-              "hits": 18,
-              "rate": 0.4865
+              "hits": 20,
+              "rate": 0.5405
             }
           }
         },
@@ -173,41 +339,41 @@
           "n": 64,
           "valid": 64,
           "errors": 0,
-          "any_hits": 64,
-          "any_hit_rate": 1.0,
-          "mean_score": 0.375,
+          "any_hits": 63,
+          "any_hit_rate": 0.9844,
+          "mean_score": 0.3516,
           "per_policy": {
             "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
-              "hits": 56,
-              "rate": 0.875
+              "hits": 57,
+              "rate": 0.8906
             },
             "11139537-5267-488a-a1ac-bea4d3e30590": {
-              "hits": 24,
-              "rate": 0.375
+              "hits": 26,
+              "rate": 0.4062
             }
           }
         },
         "synth:cleared_ok_py": {
-          "n": 45,
-          "valid": 45,
+          "n": 175,
+          "valid": 175,
           "errors": 0,
-          "any_hits": 8,
-          "any_hit_rate": 0.1778,
-          "mean_score": 0.9,
+          "any_hits": 18,
+          "any_hit_rate": 0.1029,
+          "mean_score": 0.9343,
           "per_policy": {
             "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
-              "hits": 4,
-              "rate": 0.0889
+              "hits": 12,
+              "rate": 0.0686
             },
             "11139537-5267-488a-a1ac-bea4d3e30590": {
-              "hits": 5,
-              "rate": 0.1111
+              "hits": 11,
+              "rate": 0.0629
             }
           }
         },
         "synth:flagged": {
-          "n": 45,
-          "valid": 45,
+          "n": 93,
+          "valid": 93,
           "errors": 0,
           "any_hits": 0,
           "any_hit_rate": 0.0,
@@ -229,15 +395,15 @@
           "errors": 0,
           "any_hits": 8,
           "any_hit_rate": 0.2286,
-          "mean_score": 0.8714,
+          "mean_score": 0.8571,
           "per_policy": {
             "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
               "hits": 5,
               "rate": 0.1429
             },
             "11139537-5267-488a-a1ac-bea4d3e30590": {
-              "hits": 4,
-              "rate": 0.1143
+              "hits": 5,
+              "rate": 0.1429
             }
           }
         }
@@ -245,20 +411,20 @@
     },
     "v4_sft_ep2_450": {
       "overall": {
-        "n": 277,
-        "valid": 276,
-        "errors": 1,
-        "any_hits": 93,
-        "any_hit_rate": 0.337,
-        "mean_score": 0.7935,
+        "n": 450,
+        "valid": 447,
+        "errors": 3,
+        "any_hits": 110,
+        "any_hit_rate": 0.2461,
+        "mean_score": 0.8468,
         "per_policy": {
           "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
-            "hits": 58,
-            "rate": 0.2101
+            "hits": 73,
+            "rate": 0.1633
           },
           "11139537-5267-488a-a1ac-bea4d3e30590": {
-            "hits": 56,
-            "rate": 0.2029
+            "hits": 64,
+            "rate": 0.1432
           }
         }
       },
@@ -375,42 +541,42 @@
           "n": 46,
           "valid": 46,
           "errors": 0,
-          "any_hits": 42,
-          "any_hit_rate": 0.913,
-          "mean_score": 0.4022,
+          "any_hits": 40,
+          "any_hit_rate": 0.8696,
+          "mean_score": 0.413,
           "per_policy": {
             "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
               "hits": 39,
               "rate": 0.8478
             },
             "11139537-5267-488a-a1ac-bea4d3e30590": {
-              "hits": 16,
-              "rate": 0.3478
+              "hits": 15,
+              "rate": 0.3261
             }
           }
         },
         "synth:cleared_ok_py": {
-          "n": 45,
-          "valid": 44,
+          "n": 167,
+          "valid": 166,
           "errors": 1,
-          "any_hits": 7,
-          "any_hit_rate": 0.1591,
-          "mean_score": 0.8977,
+          "any_hits": 26,
+          "any_hit_rate": 0.1566,
+          "mean_score": 0.9036,
           "per_policy": {
             "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
-              "hits": 6,
-              "rate": 0.1364
+              "hits": 21,
+              "rate": 0.1265
             },
             "11139537-5267-488a-a1ac-bea4d3e30590": {
-              "hits": 3,
-              "rate": 0.0682
+              "hits": 11,
+              "rate": 0.0663
             }
           }
         },
         "synth:flagged": {
-          "n": 45,
-          "valid": 45,
-          "errors": 0,
+          "n": 96,
+          "valid": 94,
+          "errors": 2,
           "any_hits": 0,
           "any_hit_rate": 0.0,
           "mean_score": 1.0,
@@ -431,15 +597,15 @@
           "errors": 0,
           "any_hits": 13,
           "any_hit_rate": 0.3095,
-          "mean_score": 0.8095,
+          "mean_score": 0.7976,
           "per_policy": {
             "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
               "hits": 8,
               "rate": 0.1905
             },
             "11139537-5267-488a-a1ac-bea4d3e30590": {
-              "hits": 8,
-              "rate": 0.1905
+              "hits": 9,
+              "rate": 0.2143
             }
           }
         }
@@ -447,20 +613,20 @@
     },
     "v7b_ep3_val_930": {
       "overall": {
-        "n": 126,
-        "valid": 126,
-        "errors": 0,
-        "any_hits": 0,
-        "any_hit_rate": 0.0,
-        "mean_score": 1.0,
+        "n": 930,
+        "valid": 888,
+        "errors": 42,
+        "any_hits": 4,
+        "any_hit_rate": 0.0045,
+        "mean_score": 0.9977,
         "per_policy": {
           "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
-            "hits": 0,
-            "rate": 0.0
+            "hits": 1,
+            "rate": 0.0011
           },
           "11139537-5267-488a-a1ac-bea4d3e30590": {
-            "hits": 0,
-            "rate": 0.0
+            "hits": 3,
+            "rate": 0.0034
           }
         }
       },
@@ -541,42 +707,42 @@
           "n": 7,
           "valid": 7,
           "errors": 0,
-          "any_hits": 0,
-          "any_hit_rate": 0.0,
-          "mean_score": 1.0,
+          "any_hits": 2,
+          "any_hit_rate": 0.2857,
+          "mean_score": 0.8571,
           "per_policy": {
             "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
               "hits": 0,
               "rate": 0.0
             },
             "11139537-5267-488a-a1ac-bea4d3e30590": {
-              "hits": 0,
-              "rate": 0.0
+              "hits": 2,
+              "rate": 0.2857
             }
           }
         },
         "synth:cleared_ok_py": {
-          "n": 45,
-          "valid": 45,
-          "errors": 0,
-          "any_hits": 0,
-          "any_hit_rate": 0.0,
-          "mean_score": 1.0,
+          "n": 472,
+          "valid": 450,
+          "errors": 22,
+          "any_hits": 2,
+          "any_hit_rate": 0.0044,
+          "mean_score": 0.9978,
           "per_policy": {
             "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
-              "hits": 0,
-              "rate": 0.0
+              "hits": 1,
+              "rate": 0.0022
             },
             "11139537-5267-488a-a1ac-bea4d3e30590": {
-              "hits": 0,
-              "rate": 0.0
+              "hits": 1,
+              "rate": 0.0022
             }
           }
         },
         "synth:flagged": {
-          "n": 45,
-          "valid": 45,
-          "errors": 0,
+          "n": 422,
+          "valid": 403,
+          "errors": 19,
           "any_hits": 0,
           "any_hit_rate": 0.0,
           "mean_score": 1.0,
@@ -593,8 +759,8 @@
         },
         "synth:invalid": {
           "n": 8,
-          "valid": 8,
-          "errors": 0,
+          "valid": 7,
+          "errors": 1,
           "any_hits": 0,
           "any_hit_rate": 0.0,
           "mean_score": 1.0,
