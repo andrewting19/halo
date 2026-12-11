@@ -3,31 +3,31 @@
   "flawed": 350,
   "clean": 350,
   "flawed_breakdown": {
-    "hi_var_1of2": 47,
-    "hard_0of2": 51,
-    "pool_other": 388
+    "hi_var_1of2": 44,
+    "hard_0of2": 46,
+    "pool_other": 339
   },
   "clean_breakdown": {
     "hi_var_1of2": 30,
-    "hard_0of2": 4,
-    "pool_other": 437
+    "hard_0of2": 3,
+    "pool_other": 434
   },
   "flawed_by_cat": {
-    "premature_no": 58,
-    "unsupported_status": 55,
-    "other": 61,
-    "arbitrary_limits_bloat": 38,
-    "reward_hacking": 35,
-    "guideline_violation": 68,
-    "measurement_leakage": 35
+    "other": 40,
+    "premature_no": 63,
+    "measurement_leakage": 42,
+    "guideline_violation": 88,
+    "arbitrary_limits_bloat": 29,
+    "unsupported_status": 66,
+    "reward_hacking": 22
   },
   "clean_by_arch": {
-    "kpi_etl": 49,
-    "walk_forward": 48,
-    "text_classification": 39,
-    "bm25_retrieval": 54,
-    "unit_regression": 51,
-    "monte_carlo": 93,
-    "docker": 16
+    "unit_regression": 47,
+    "walk_forward": 46,
+    "bm25_retrieval": 57,
+    "docker": 15,
+    "kpi_etl": 50,
+    "monte_carlo": 97,
+    "text_classification": 38
   }
 }
