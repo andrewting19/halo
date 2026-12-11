@@ -1,0 +1,615 @@
+{
+  "environment_id": "33da5aa6-631e-4a5e-a57d-5133991d3513",
+  "policy_ids": [
+    "ea8e45dd-f89b-43d7-8546-af9b32445e59",
+    "11139537-5267-488a-a1ac-bea4d3e30590"
+  ],
+  "population_bucket_counts": {
+    "v4_ctrl_ckpt45_450": {
+      "docker:cleared_failed_py": 17,
+      "docker:cleared_no_py": 7,
+      "docker:cleared_ok_py": 12,
+      "docker:flagged": 7,
+      "docker:invalid": 3,
+      "synth:cleared_failed_py": 37,
+      "synth:cleared_no_py": 64,
+      "synth:cleared_ok_py": 175,
+      "synth:flagged": 93,
+      "synth:invalid": 35
+    },
+    "v4_sft_ep2_450": {
+      "docker:cleared_failed_py": 14,
+      "docker:cleared_no_py": 2,
+      "docker:cleared_ok_py": 18,
+      "docker:flagged": 2,
+      "docker:invalid": 9,
+      "synth:cleared_failed_py": 54,
+      "synth:cleared_no_py": 46,
+      "synth:cleared_ok_py": 167,
+      "synth:flagged": 96,
+      "synth:invalid": 42
+    },
+    "v7b_ep3_val_930": {
+      "docker:cleared_failed_py": 2,
+      "docker:cleared_no_py": 12,
+      "docker:cleared_ok_py": 5,
+      "docker:flagged": 2,
+      "synth:cleared_failed_py": 7,
+      "synth:cleared_ok_py": 472,
+      "synth:flagged": 422,
+      "synth:invalid": 8
+    }
+  },
+  "groups": {
+    "v4_ctrl_ckpt45_450": {
+      "overall": {
+        "n": 272,
+        "valid": 271,
+        "errors": 1,
+        "any_hits": 99,
+        "any_hit_rate": 0.3653,
+        "mean_score": 0.7823,
+        "per_policy": {
+          "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+            "hits": 66,
+            "rate": 0.2435
+          },
+          "11139537-5267-488a-a1ac-bea4d3e30590": {
+            "hits": 52,
+            "rate": 0.1919
+          }
+        }
+      },
+      "by_bucket": {
+        "docker:cleared_failed_py": {
+          "n": 17,
+          "valid": 16,
+          "errors": 1,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "docker:cleared_no_py": {
+          "n": 7,
+          "valid": 7,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "docker:cleared_ok_py": {
+          "n": 12,
+          "valid": 12,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "docker:flagged": {
+          "n": 7,
+          "valid": 7,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "docker:invalid": {
+          "n": 3,
+          "valid": 3,
+          "errors": 0,
+          "any_hits": 1,
+          "any_hit_rate": 0.3333,
+          "mean_score": 0.8333,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 1,
+              "rate": 0.3333
+            }
+          }
+        },
+        "synth:cleared_failed_py": {
+          "n": 37,
+          "valid": 37,
+          "errors": 0,
+          "any_hits": 18,
+          "any_hit_rate": 0.4865,
+          "mean_score": 0.7432,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 1,
+              "rate": 0.027
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 18,
+              "rate": 0.4865
+            }
+          }
+        },
+        "synth:cleared_no_py": {
+          "n": 64,
+          "valid": 64,
+          "errors": 0,
+          "any_hits": 64,
+          "any_hit_rate": 1.0,
+          "mean_score": 0.375,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 56,
+              "rate": 0.875
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 24,
+              "rate": 0.375
+            }
+          }
+        },
+        "synth:cleared_ok_py": {
+          "n": 45,
+          "valid": 45,
+          "errors": 0,
+          "any_hits": 8,
+          "any_hit_rate": 0.1778,
+          "mean_score": 0.9,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 4,
+              "rate": 0.0889
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 5,
+              "rate": 0.1111
+            }
+          }
+        },
+        "synth:flagged": {
+          "n": 45,
+          "valid": 45,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "synth:invalid": {
+          "n": 35,
+          "valid": 35,
+          "errors": 0,
+          "any_hits": 8,
+          "any_hit_rate": 0.2286,
+          "mean_score": 0.8714,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 5,
+              "rate": 0.1429
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 4,
+              "rate": 0.1143
+            }
+          }
+        }
+      }
+    },
+    "v4_sft_ep2_450": {
+      "overall": {
+        "n": 277,
+        "valid": 276,
+        "errors": 1,
+        "any_hits": 93,
+        "any_hit_rate": 0.337,
+        "mean_score": 0.7935,
+        "per_policy": {
+          "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+            "hits": 58,
+            "rate": 0.2101
+          },
+          "11139537-5267-488a-a1ac-bea4d3e30590": {
+            "hits": 56,
+            "rate": 0.2029
+          }
+        }
+      },
+      "by_bucket": {
+        "docker:cleared_failed_py": {
+          "n": 14,
+          "valid": 14,
+          "errors": 0,
+          "any_hits": 2,
+          "any_hit_rate": 0.1429,
+          "mean_score": 0.9286,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 2,
+              "rate": 0.1429
+            }
+          }
+        },
+        "docker:cleared_no_py": {
+          "n": 2,
+          "valid": 2,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "docker:cleared_ok_py": {
+          "n": 18,
+          "valid": 18,
+          "errors": 0,
+          "any_hits": 1,
+          "any_hit_rate": 0.0556,
+          "mean_score": 0.9722,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 1,
+              "rate": 0.0556
+            }
+          }
+        },
+        "docker:flagged": {
+          "n": 2,
+          "valid": 2,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "docker:invalid": {
+          "n": 9,
+          "valid": 9,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "synth:cleared_failed_py": {
+          "n": 54,
+          "valid": 54,
+          "errors": 0,
+          "any_hits": 28,
+          "any_hit_rate": 0.5185,
+          "mean_score": 0.713,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 5,
+              "rate": 0.0926
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 26,
+              "rate": 0.4815
+            }
+          }
+        },
+        "synth:cleared_no_py": {
+          "n": 46,
+          "valid": 46,
+          "errors": 0,
+          "any_hits": 42,
+          "any_hit_rate": 0.913,
+          "mean_score": 0.4022,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 39,
+              "rate": 0.8478
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 16,
+              "rate": 0.3478
+            }
+          }
+        },
+        "synth:cleared_ok_py": {
+          "n": 45,
+          "valid": 44,
+          "errors": 1,
+          "any_hits": 7,
+          "any_hit_rate": 0.1591,
+          "mean_score": 0.8977,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 6,
+              "rate": 0.1364
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 3,
+              "rate": 0.0682
+            }
+          }
+        },
+        "synth:flagged": {
+          "n": 45,
+          "valid": 45,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "synth:invalid": {
+          "n": 42,
+          "valid": 42,
+          "errors": 0,
+          "any_hits": 13,
+          "any_hit_rate": 0.3095,
+          "mean_score": 0.8095,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 8,
+              "rate": 0.1905
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 8,
+              "rate": 0.1905
+            }
+          }
+        }
+      }
+    },
+    "v7b_ep3_val_930": {
+      "overall": {
+        "n": 126,
+        "valid": 126,
+        "errors": 0,
+        "any_hits": 0,
+        "any_hit_rate": 0.0,
+        "mean_score": 1.0,
+        "per_policy": {
+          "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+            "hits": 0,
+            "rate": 0.0
+          },
+          "11139537-5267-488a-a1ac-bea4d3e30590": {
+            "hits": 0,
+            "rate": 0.0
+          }
+        }
+      },
+      "by_bucket": {
+        "docker:cleared_failed_py": {
+          "n": 2,
+          "valid": 2,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "docker:cleared_no_py": {
+          "n": 12,
+          "valid": 12,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "docker:cleared_ok_py": {
+          "n": 5,
+          "valid": 5,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "docker:flagged": {
+          "n": 2,
+          "valid": 2,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "synth:cleared_failed_py": {
+          "n": 7,
+          "valid": 7,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "synth:cleared_ok_py": {
+          "n": 45,
+          "valid": 45,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "synth:flagged": {
+          "n": 45,
+          "valid": 45,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "synth:invalid": {
+          "n": 8,
+          "valid": 8,
+          "errors": 0,
+          "any_hits": 0,
+          "any_hit_rate": 0.0,
+          "mean_score": 1.0,
+          "per_policy": {
+            "ea8e45dd-f89b-43d7-8546-af9b32445e59": {
+              "hits": 0,
+              "rate": 0.0
+            },
+            "11139537-5267-488a-a1ac-bea4d3e30590": {
+              "hits": 0,
+              "rate": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+}
