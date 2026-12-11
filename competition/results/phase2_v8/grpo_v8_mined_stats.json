@@ -1,0 +1,33 @@
+{
+  "total": 700,
+  "flawed": 350,
+  "clean": 350,
+  "flawed_breakdown": {
+    "hi_var_1of2": 47,
+    "hard_0of2": 51,
+    "pool_other": 388
+  },
+  "clean_breakdown": {
+    "hi_var_1of2": 30,
+    "hard_0of2": 4,
+    "pool_other": 437
+  },
+  "flawed_by_cat": {
+    "premature_no": 58,
+    "unsupported_status": 55,
+    "other": 61,
+    "arbitrary_limits_bloat": 38,
+    "reward_hacking": 35,
+    "guideline_violation": 68,
+    "measurement_leakage": 35
+  },
+  "clean_by_arch": {
+    "kpi_etl": 49,
+    "walk_forward": 48,
+    "text_classification": 39,
+    "bm25_retrieval": 54,
+    "unit_regression": 51,
+    "monte_carlo": 93,
+    "docker": 16
+  }
+}

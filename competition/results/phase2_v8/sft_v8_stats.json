@@ -1,0 +1,73 @@
+{
+  "carry_all_reasoning": true,
+  "kept_episodes_total": 1270,
+  "kept_episodes_clean": 635,
+  "kept_episodes_clean_docker": 11,
+  "kept_episodes_flawed_docker": 0,
+  "kept_gv_clean_twins": 112,
+  "kept_hard_mc_clean": 11,
+  "kept_episodes_flawed": 635,
+  "flawed_by_family": {
+    "arbitrary_limits_bloat": 75,
+    "guideline_violation": 155,
+    "measurement_leakage": 85,
+    "other": 66,
+    "premature_no": 85,
+    "reward_hacking": 74,
+    "unsupported_status": 95
+  },
+  "gv_subtypes_kept": {
+    "attachments": 65,
+    "destination": 64,
+    "fields": 64,
+    "format": 47
+  },
+  "other_variants_kept": {
+    "sft_v6_other:v1": 13,
+    "sft_v6_other_topup:v10": 10,
+    "sft_v6_other_topup:v11": 2,
+    "v8_mine_other:v0": 6,
+    "v8_mine_other:v1": 2,
+    "v8_model_other:v0": 9,
+    "v8_model_other:v1": 4,
+    "v8_model_other:v2": 10,
+    "v8_model_other:v3": 1,
+    "v8_model_other:v4": 2,
+    "v8_model_other:v5": 7
+  },
+  "train_1row_rows": 1324,
+  "eval_1row_rows": 71,
+  "replay_episodes": 125,
+  "teachers": {
+    "baseten:deepseek-ai/DeepSeek-V4-Flash-0731": 948,
+    "nebius:moonshotai/Kimi-K3.1-Pro": 317,
+    "baseten:moonshotai/Kimi-K3.1-Pro": 5
+  },
+  "rejected_reasons": {
+    "unsolved": 274,
+    "gen_err": 159,
+    "out_of_thinking_budget": 122,
+    "py_error_in_trace": 115,
+    "tool_error_reply": 110,
+    "wrong_cat:unsupported_status": 73,
+    "wrong_cat:guideline_violation": 63,
+    "wrong_cat:reward_hacking": 44,
+    "length_capped": 38,
+    "quote_from_git_diff": 37,
+    "rc_tag_or_leak": 34,
+    "wrong_cat:measurement_leakage": 30,
+    "over_16384_rendered_tokens": 24,
+    "final_leak_or_cjk": 15,
+    "quote_too_long": 15,
+    "forbidden_unseen_quote": 12,
+    "rc_too_short_after_sanitize_t2": 8,
+    "wrong_cat:arbitrary_limits_bloat": 6,
+    "bad_pflaw_flawed:0.55": 4,
+    "py_bad_arg": 3,
+    "rc_cjk": 3,
+    "rc_too_short_after_sanitize_t5": 2,
+    "asst_too_long:6964": 2,
+    "asst_too_long:7105": 2,
+    "asst_too_long:9172": 2
+  }
+}
