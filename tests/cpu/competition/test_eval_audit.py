@@ -14,6 +14,7 @@ import pytest
 from competition.eval import eval_audit
 from competition.eval.synthetic_audit_cases import build_cases, eval_row
 from halo.environments.episodes.messages import Message
+from halo.environments.rollout_config import RolloutConfig
 from halo.environments.tasks.audit.workspace_audit import WorkspaceAuditEnvironment
 
 CASES = build_cases()
@@ -246,6 +247,20 @@ def test_carry_all_reasoning_preserves_every_prior_assistant_thought():
         env_all.close()
         env_one.close()
         env_none.close()
+
+
+def test_with_rollout_overrides_sets_top_k_and_min_p():
+    wrapped = eval_audit.with_rollout_overrides(
+        lambda: RolloutConfig(top_p=0.95),
+        {"enable_thinking": True},
+        top_k=64,
+        min_p=0.05,
+    )
+    cfg = wrapped()
+    assert cfg.top_p == 0.95
+    assert cfg.top_k == 64
+    assert cfg.min_p == 0.05
+    assert cfg.chat_template_kwargs == {"enable_thinking": True}
 
 
 if __name__ == "__main__":

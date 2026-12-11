@@ -123,13 +123,24 @@ def eval_env_args(argv: list[str]) -> argparse.Namespace:
         sys.argv = saved
 
 
-def with_template_kwargs(build_rollout, template_kwargs: dict[str, Any]):
-    """``rollout_config_from_args`` with ``template_kwargs`` laid over the chat-template variables every request sends,
-    which eval_env.py sets only from a training config."""
+def with_rollout_overrides(
+    build_rollout,
+    template_kwargs: dict[str, Any],
+    *,
+    top_k: int | None = None,
+    min_p: float | None = None,
+):
+    """``rollout_config_from_args`` with ``template_kwargs`` and optional sampler cuts (``top_k``, ``min_p``)
+    laid over the rollout config eval_env.py builds."""
 
     def build(*args, **kwargs):
         rollout = build_rollout(*args, **kwargs)
-        return dataclasses.replace(rollout, chat_template_kwargs={**rollout.chat_template_kwargs, **template_kwargs})
+        updates: dict[str, Any] = {"chat_template_kwargs": {**rollout.chat_template_kwargs, **template_kwargs}}
+        if top_k is not None:
+            updates["top_k"] = top_k
+        if min_p is not None:
+            updates["min_p"] = min_p
+        return dataclasses.replace(rollout, **updates)
 
     return build
 
@@ -372,6 +383,8 @@ def main() -> None:
     parser.add_argument("--max_workers", type=int, default=16)
     parser.add_argument("--temperature", type=float, default=None)
     parser.add_argument("--top_p", type=float, default=None)
+    parser.add_argument("--top_k", type=int, default=None)
+    parser.add_argument("--min_p", type=float, default=None)
     parser.add_argument("--max_tokens", type=int, default=None)
     parser.add_argument("--max_turns", type=int, default=None)
     parser.add_argument("--sandbox_backend", default="local")
@@ -429,8 +442,11 @@ def main() -> None:
         elif options.reasoning_effort is not None:
             options.chat_template = options.chat_template or EFFORT_TEMPLATE
     template_kwargs = {ENABLE_THINKING: True} if options.thinking else {}
-    generic_env_eval.rollout_config_from_args = with_template_kwargs(
-        eval_contract.rollout_config_from_args, template_kwargs
+    generic_env_eval.rollout_config_from_args = with_rollout_overrides(
+        eval_contract.rollout_config_from_args,
+        template_kwargs,
+        top_k=options.top_k,
+        min_p=options.min_p,
     )
 
     output_dir = Path(options.output_dir)
@@ -455,6 +471,12 @@ def main() -> None:
         "seeds": options.seeds,
         "reasoning_effort": options.reasoning_effort,
         "thinking": thinks,
+        "temperature": options.temperature,
+        "top_p": options.top_p,
+        "top_k": options.top_k,
+        "min_p": options.min_p,
+        "carry_reasoning": bool(options.carry_reasoning or options.carry_all_reasoning),
+        "carry_all_reasoning": bool(options.carry_all_reasoning),
         "max_tokens": options.max_tokens,
         "per_seed": per_seed,
         "aggregate": aggregate(per_seed),

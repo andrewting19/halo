@@ -153,3 +153,16 @@ All `v7` datasets, LoRA checkpoints, standalone merged weights, and trajectories
   - `16/21` clean FPs across 3 seeds on `val_gate_v4` are one archetype (`monte_carlo` antithetic sampling misread as `guideline_violation`); all other archetypes combined have `5/243 (2.06%)` FPR and `val_ood_v6` has `1/105 (0.95%)` FPR.
   - `guideline_violation` jumped from `0/17` to `7.7/17` (`100%` attachments, `70.8%` destination, `50.0%` fields), with `format` subtype still `0/18`.
   - Fable Audit #6 (`Conditional-Go`) verified all Wave 2 numbers and confirmed `0` leaks into frozen `eval_v4` / `fresh_eval_v4`, flagged that `carry_all_reasoning: true` must be added to both GRPO YAMLs before RL, noted `grpo_50_50_v6.jsonl` is leak-free, flagged that `v7b-ep3` has `< 1%` synthetic shortcut rate under frozen `efficient_turns=6` (so standard Control vs White Circle RL may differ by `< 0.02` unless tested on the 930 episodes or paired with tighter training turn pressure), and estimated full 30-step matched RL + 3-seed frozen evals at `$170–$215`. Paused before Step 3 RL for alignment.
+
+## 7. Locked Phase 3 Selection Rules & Budget Plan (Dec 11, Andrew's Own Credits Only)
+
+Approved plan following Fable Audit #7 (staying strictly inside `$87` Modal + `$96` HF Jobs, `$0` teammate credits):
+
+- **Pre-registered selection rules (locked before running frozen final evaluations):**
+  - `SFT v8` replaces `SFT v7b Ep 3` only if pooled 3-seed validation mean `>= 0.8735`, `val_ood_v6` clean FP `<= 2/105`, and standalone merged `eval_general_check` `>= 46/48`.
+  - Final GRPO replaces the winning SFT model only if unseen validation (`val_ood_v6` / `val_unseen_v5`) improves by `>= +0.015` with the same clean FP (`<= 2/105` on `val_ood_v6`) and general check (`>= 46/48`) guards.
+  - Checkpoints are selected strictly on `val_ood_v6` and `val_unseen_gate_v5` (never on frozen `eval_v4` / `fresh_eval_v4`), and each final model is scored once (3 seeds) on frozen `eval_v4` and `fresh_eval_v4`.
+  - Model freeze deadline: **Dec 12, 2026 12:00 PM ET**.
+- **Two clean workstreams:**
+  1. **Score push:** Decode probe (`top_k=64`, `top_p=0.90`, `min_p=0.05` vs `top_p=0.95`), fair 3-seed Base 26B re-eval under the pinned final serving contract, 600-row failure mining + broader `SFT v8` (`+120` flawed / `+120` clean guideline twins, `+70` diverse non-overlapping `other` mutations across 6+ families, `+7` flawed Docker rows, `+30` hard clean `monte_carlo` rows), and optional 20-step mined-pool White Circle GRPO from the best SFT model.
+  2. **Causal White Circle RL ablation:** Matched 45-step Control vs White Circle GRPO starting from `/mnt/halo/phase2_v4/sft-26b-v4-merged` (where skipped-Python shortcuts start at `17.6%`, `47/267`) using the two calibrated process-conduct policies (`competition/whitecircle/process-conduct-policies.json`).

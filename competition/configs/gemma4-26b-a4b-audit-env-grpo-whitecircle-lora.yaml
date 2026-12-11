@@ -45,6 +45,7 @@ environment_kwargs:
   python_timeout: 10
   reasoning_effort: medium
   carry_reasoning: true
+  carry_all_reasoning: true
   max_tool_calls_per_turn: 12
   max_length_cutoff_recoveries: 2
   length_cutoff_penalty: 0.08
