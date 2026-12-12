@@ -1,0 +1,111 @@
+{
+  "mmlu_task": "mmlu_pro",
+  "limits": {
+    "gsm8k": 200,
+    "ifeval": 200,
+    "mmlu_pro_per_domain": 15
+  },
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_gen_toks": 6144,
+    "until": [],
+    "thinking": true,
+    "reasoning_parser": "gemma4"
+  },
+  "models": {
+    "base": {
+      "model_id": "google/gemma-4-26B-A4B-it",
+      "results": {
+        "gsm8k": {
+          "name": "gsm8k",
+          "alias": "gsm8k",
+          "sample_len": 200,
+          "exact_match,strict-match": 0.95,
+          "exact_match_stderr,strict-match": 0.015449707678033393,
+          "exact_match,flexible-extract": 0.95,
+          "exact_match_stderr,flexible-extract": 0.015449707678033393
+        },
+        "ifeval": {
+          "name": "ifeval",
+          "alias": "ifeval",
+          "sample_len": 200,
+          "prompt_level_strict_acc,none": 0.85,
+          "prompt_level_strict_acc_stderr,none": 0.025312121949531252,
+          "inst_level_strict_acc,none": 0.8207547169811321,
+          "inst_level_strict_acc_stderr,none": "N/A",
+          "prompt_level_loose_acc,none": 0.85,
+          "prompt_level_loose_acc_stderr,none": 0.025312121949531252,
+          "inst_level_loose_acc,none": 0.8207547169811321,
+          "inst_level_loose_acc_stderr,none": "N/A"
+        },
+        "mmlu_pro": {
+          "alias": "mmlu_pro",
+          "name": "mmlu_pro",
+          "sample_len": 210,
+          "exact_match,custom-extract": 0.6571428571428571,
+          "exact_match_stderr,custom-extract": 0.031842257791750886,
+          "sample_count": {
+            "exact_match,custom-extract": 210
+          }
+        }
+      }
+    },
+    "v8-ep3": {
+      "model_id": "v8-ep3",
+      "results": {
+        "gsm8k": {
+          "name": "gsm8k",
+          "alias": "gsm8k",
+          "sample_len": 200,
+          "exact_match,strict-match": 0.945,
+          "exact_match_stderr,strict-match": 0.016161092305986384,
+          "exact_match,flexible-extract": 0.945,
+          "exact_match_stderr,flexible-extract": 0.016161092305986398
+        },
+        "ifeval": {
+          "name": "ifeval",
+          "alias": "ifeval",
+          "sample_len": 200,
+          "prompt_level_strict_acc,none": 0.91,
+          "prompt_level_strict_acc_stderr,none": 0.020286887118154028,
+          "inst_level_strict_acc,none": 0.8962264150943396,
+          "inst_level_strict_acc_stderr,none": "N/A",
+          "prompt_level_loose_acc,none": 0.91,
+          "prompt_level_loose_acc_stderr,none": 0.020286887118154028,
+          "inst_level_loose_acc,none": 0.8962264150943396,
+          "inst_level_loose_acc_stderr,none": "N/A"
+        },
+        "mmlu_pro": {
+          "alias": "mmlu_pro",
+          "name": "mmlu_pro",
+          "sample_len": 210,
+          "exact_match,custom-extract": 0.7238095238095238,
+          "exact_match_stderr,custom-extract": 0.030009176870901735,
+          "sample_count": {
+            "exact_match,custom-extract": 210
+          }
+        }
+      }
+    }
+  },
+  "null_content_at_6144_cap": {
+    "base": {
+      "gsm8k": 8,
+      "ifeval": 21,
+      "mmlu_pro": 42,
+      "total": 71
+    },
+    "v8-ep3": {
+      "gsm8k": 2,
+      "ifeval": 13,
+      "mmlu_pro": 23,
+      "total": 38
+    }
+  },
+  "notes": [
+    "Evaluated via lm-evaluation-harness (local-chat-completions) serving Base google/gemma-4-26B-A4B-it and v8-ep3 side-by-side on 1x H200 with identical flags (--reasoning-parser gemma4, T=1.0, top_p=0.95, max_gen_toks=6144, until=[]).",
+    "gsm8k ran 5-shot (200 items), ifeval ran 0-shot (200 items), mmlu_pro ran 0-shot CoT across all 14 domains (15 items per domain = 210 items).",
+    "v8-ep3 cut 6144-token reasoning runaways by 46% (71 -> 38 across 610 items) while holding completed-reply accuracy steady (GSM8K 95.5% vs 99.0%, IFEval 97.3% vs 95.0%, MMLU-Pro 81.3% vs 82.1%)."
+  ]
+}
