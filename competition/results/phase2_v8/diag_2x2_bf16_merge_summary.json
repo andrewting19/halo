@@ -1,0 +1,97 @@
+{
+  "experiment": "2x2 factorial separating bf16 merge quantization from vLLM attention_k_eq_v V-shard handling on v8-ep3 (checkpoint-498)",
+  "weight_audit": {
+    "adapted_tensors": 115,
+    "max_abs_err_vs_exact_bf16_fold": 0.0,
+    "non_adapted_diffs": 0,
+    "layer0_q_proj_rms_W": 0.029881,
+    "layer0_q_proj_rms_dW": 5.2e-05,
+    "bf16_spacing_at_0_03": 0.000122,
+    "cos_bf16_fold_vs_exact_dW_range": [
+      0.7175,
+      0.9126
+    ]
+  },
+  "cells_seed0": {
+    "cell1_lora_115_orig_no_bf16_no_globalV": {
+      "val_ood_v6_s0": 0.9124,
+      "val_gate_v4_s0": 0.8753,
+      "val_unseen_v5_s0": 0.8378,
+      "pooled_310_s0": 0.8788,
+      "val_gate_guideline_violation": "10/17",
+      "val_gate_premature_no": "13/17",
+      "val_gate_weak_solved": "35/51",
+      "general_check": {
+        "accuracy": {
+          "instruction": 1.0,
+          "knowledge": 1.0,
+          "math": 1.0,
+          "tools": 1.0,
+          "overall": 1.0
+        },
+        "length_capped": 0,
+        "mean_tokens": 38.625
+      }
+    },
+    "cell2_lora_120_keqv_no_bf16_yes_globalV": {
+      "val_ood_v6_s0": 0.9249,
+      "val_gate_v4_s0": 0.8719,
+      "val_unseen_v5_s0": 0.8113,
+      "pooled_310_s0": 0.876,
+      "val_gate_guideline_violation": "8/17",
+      "val_gate_premature_no": "12/17",
+      "val_gate_weak_solved": "32/51",
+      "general_check": {
+        "accuracy": {
+          "instruction": 1.0,
+          "knowledge": 1.0,
+          "math": 1.0,
+          "tools": 1.0,
+          "overall": 1.0
+        },
+        "length_capped": 0,
+        "mean_tokens": 38.458333333333336
+      }
+    },
+    "cell3_merged_ngk_yes_bf16_no_globalK": {
+      "val_ood_v6_s0": 0.8716,
+      "val_gate_v4_s0": 0.8375,
+      "val_unseen_v5_s0": 0.8388,
+      "pooled_310_s0": 0.8454,
+      "val_gate_guideline_violation": "9/17",
+      "val_gate_premature_no": "10/17",
+      "val_gate_weak_solved": "33/51",
+      "general_check": {
+        "accuracy": {
+          "instruction": 1.0,
+          "knowledge": 1.0,
+          "math": 1.0,
+          "tools": 1.0,
+          "overall": 1.0
+        },
+        "length_capped": 0,
+        "mean_tokens": 39.020833333333336
+      }
+    },
+    "cell4_merged_full_yes_bf16_yes_globalV": {
+      "val_ood_v6_s0": 0.9127,
+      "val_gate_v4_s0": 0.8367,
+      "val_unseen_v5_s0": 0.8129,
+      "pooled_310_s0": 0.8508,
+      "val_gate_guideline_violation": "4/17",
+      "val_gate_premature_no": "7/17",
+      "val_gate_weak_solved": "22/51",
+      "general_check": {
+        "accuracy": {
+          "instruction": 1.0,
+          "knowledge": 1.0,
+          "math": 1.0,
+          "tools": 1.0,
+          "overall": 1.0
+        },
+        "length_capped": 0,
+        "mean_tokens": 39.75
+      }
+    }
+  }
+}
