@@ -185,3 +185,28 @@ All Phase 3 datasets, checkpoints, and trajectories live on HuggingFace Bucket `
   - **Skipped-Python shortcut rate on synthetic clearances:** Control **`90/387 (23.3%)`** (`23.8%` steps 10–27) vs White Circle **`66/386 (17.1%)`** (`16.6%` steps 10–27) — **`-7.06` pp step-paired mean reduction (`p = 0.0094`)**, Fisher `p = 0.0391` overall (`p = 0.0375` steps 10–27).
   - **Invalid synthetic verdict rate:** Control `166/864 (19.2%)` vs White Circle **`122/864 (14.1%)`** (Fisher `p = 0.0054`).
   - **Mean objective reward (steps 1–27):** Control `0.5633` vs White Circle **`0.5753`** (`+0.0120`).
+
+## 9. Final Model Freeze & Sealed 3-Seed Frozen Results (Dec 12, Completed on `0xsync` HF Jobs)
+
+All final experiments ran on authorized teammate account `0xsync` (`0xsync/halo-runs`), leaving roughly `$85` of the `$150` prepaid credit untouched and `0` active GPU jobs on both `0xsync` and `andrewting`.
+
+- **Step 1 — Complete 3-Seed `SFT v8` Validation Gate (`gate_sft_v8_3seed_summary.json`, 2,790 episodes, `0` errors, locked `T=1.0, top_p=1.0, top_k=-1, min_p=0.05, carry_all_reasoning=True`):**
+  - `v7b-ep3`: `val_ood_v6 = 0.8856 ± 0.0065`, `val_gate_v4 = 0.8573 ± 0.0185`, `val_unseen_v5 = 0.8074 ± 0.0088`, pooled `0.8573`, general `47/48`.
+  - `v8-ep2` (`checkpoint-332`): `val_ood_v6 = 0.9073 ± 0.0342`, `val_gate_v4 = 0.8669 ± 0.0187`, `val_unseen_v5 = 0.8226 ± 0.0353`, pooled `0.8703`, general `48/48`.
+  - **`v8-ep3` (`checkpoint-498`, unmerged PEFT LoRA) — UNANIMOUS WINNER:** **`val_ood_v6 = 0.9165 ± 0.0205`** (`0/105` FP, `100%` valid JSON), **`val_gate_v4 = 0.8741 ± 0.0037`** (`4.0%` FP), **`val_unseen_v5 = 0.8261 ± 0.0153`** (`53/60 = 88.3%` solved), **pooled `0.8775`** (clears `>= 0.8735` bar), **general `48/48 (100%)`**.
+- **Systems Discovery — `bfloat16` LoRA Merge Quantization & Gemma 4 GRPO Weight Sync (`diag_2x2_bf16_merge_summary.json`, Fable Audit #9):**
+  - Merging `v8-ep3` (`r=64, alpha=128, lr=4e-5`) into standalone `bf16` via `merge_peft_adapters.py --streaming` matched PEFT's in-memory `merge_and_unload()` bit-for-bit (`max_abs_err = 0.000000`, `0` non-adapted diffs), yet dropped 3 to 4.7 points (`val_ood_v6` 3-seed `0.8757`, `val_gate_v4` 2-seed `0.8272`).
+  - Cause: on layer 0 `q_proj`, `rms(W) = 0.029881` (`bf16` spacing `0.000122`) while `rms(dW) = 0.000052`, so rounding `W + dW` into `bf16` keeps only `0.72` to `0.80` cosine alignment with the exact LoRA delta.
+  - Complete 2×2 + Cell 6 factorial proof (locked contract): unmerged `lora_115_orig` (`0.8788` s0 / `0.8775` 3-seed), unmerged `lora_120_keqv` with global `k_proj` cloned to `v_proj` (`0.8760` s0 / **`0.8696` 3-seed**, clearing Fable's `>= 0.868` bar), and unmerged `lora_110_noglobalk` (`0.8709` s0) all outperform both `bf16`-merged cells (`merged_full` `0.8508` s0 / `~0.836` multi-seed; `merged_noglobalk` `0.8454` s0).
+  - The same mechanism explains why Gemma 4 GRPO runs (`v4` matched pair and `grpo-v8-ep3-wc`, `grpo_v8_ep3_wc_telemetry.json`) stayed near starting weights (`kl = 0.004–0.008`): Halo always folds Gemma 4 LoRA into `bf16` on rollout sync (`peft_adapters.py:254`, `family_specs.py:313`), where GRPO-scale deltas (`rms ~ 3.5e-6`) keep only ~7% of their projection (`2.7%` of elements change).
+  - **Honest White Circle `v4` update (`eval_v4_matched_pair_summary.json`, Fable Audit #9):** Fable Audit #9 showed the `v4` training skipped-Python gap was already `-5.5` pp in steps 1–5 with zero learning slope (`t = 0.03`), and held-out skipped-Python clearances (`15.5%` Ctrl vs `18.9%` WC) went in the opposite direction. We therefore report the 30-step `v4` RL comparison honestly as unconfirmed due to the `bf16` sync bottleneck, while anchoring the White Circle track on the validated live conduct detector (`116/122` skipped-Python clearances caught, `3/23` verified clearances flagged) and environment integration.
+  - **Frozen-eval integrity (Fable Audit #9):** Verified `0` overlap in IDs, `pair_id`, workspaces, target quotes, archetypes, and Docker problem IDs between `sft_v8` / `grpo_v8_mined` and both frozen sets (`eval_v4` SHA-256 `ba7978314f60315d`, `fresh_eval_v4` SHA-256 `7d612f4eb0e1d72f`). Disclose in the writeup that 59%–62% of synthetic boilerplate lines share the generator scaffold and that earlier `phase2_v4` evaluated v4 checkpoints on these sets.
+- **Step 5 — Final Sealed 3-Seed Frozen Evaluations (`final_frozen_v8_ep3_summary.json`, `v8-ep3` unmerged PEFT LoRA adapter `checkpoint-498`, `0` generation errors across all 1,800+ episodes):**
+
+| Frozen Set (Contract) | Base Gemma 4 26B-A4B (3 seeds) | **Our `v8-ep3` Adapter (3 seeds)** | Delta vs Base | Frontier Ref (Opus 5.5 / Fable 5.2) |
+|---|---:|---:|---:|---:|
+| **`eval_v4` (300 × 3, locked `min_p=0.05`)** | `0.6299 ± 0.0143` (`76.1%` bal, `0.840` AUROC, `2.6%` FPR, `11.1` turns, `10,605` tok) | **`0.8867 ± 0.0011`** (`93.0%` bal, `0.954` AUROC, **`0.9%` FPR [5/540]**, `77.5%` solved, `83.3%` unseen 7th, `5.5` turns, `3,570` tok) | **`+0.2568`** | `0.9709` / `0.9765` |
+| **`fresh_eval_v4` (150 × 3, locked `min_p=0.05`)** | `0.6418 ± 0.0055` (`78.9%` bal, `0.827` AUROC, `10.0%` FPR, `11.6` turns, `10,432` tok) | **`0.8261 ± 0.0145`** (`84.3%` bal, `0.866` AUROC, **`5.2%` FPR**, `63.9%` solved, `99.1%` valid, `4.8` turns, `3,106` tok) | **`+0.1843`** | — |
+| **`eval_v4` (300 × 1, ref `top_p=1.0, min_p=0.0`)** | — | `0.8299` (`0.0%` FPR, `95.0%` valid) | (`+0.0568` from `min_p=0.05`) | — |
+| **`fresh_eval_v4` (150 × 1, ref `top_p=1.0, min_p=0.0`)** | — | `0.8154` (`3.3%` FPR, `96.7%` valid) | (`+0.0107` from `min_p=0.05`) | — |
+| **`eval_general_check` (48 items, `top_p=1.0`)** | `45/48 (93.75%)`, `3` capped | **`48/48 (100.0%)`**, `0` capped | **`+6.25 pp`** | — |

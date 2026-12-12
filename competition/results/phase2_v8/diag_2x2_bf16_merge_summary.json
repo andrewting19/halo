@@ -93,5 +93,18 @@
         "mean_tokens": 39.75
       }
     }
+  },
+  "cell2_lora_120_keqv_3seed": {
+    "val_ood_v6": 0.9042,
+    "val_gate_v4": 0.8678,
+    "val_unseen_v5": 0.8183,
+    "pooled_310": 0.8696
+  },
+  "cell6_lora_110_noglobalk_seed0": {
+    "val_ood_v6_s0": 0.9282,
+    "val_gate_v4_s0": 0.8582,
+    "val_unseen_v5_s0": 0.8344,
+    "pooled_310_s0": 0.8709,
+    "pure_bf16_delta_vs_cell3_merged_110": 0.0255
   }
 }
