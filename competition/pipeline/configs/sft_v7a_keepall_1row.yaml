@@ -1,0 +1,51 @@
+# SFT v7a (Keep-All-Thinking, 1-row whole conversation, matched v6 optimizer budget: 576 steps @ 1e-5)
+model_name_or_path: google/gemma-4-26B-A4B-it
+moe_balancing: none
+attn_implementation: sdpa
+
+dataset:
+- /outputs/datasets/v7/sft_v7_keepall_1row_arrow
+conversation_field: messages
+tools_field: tools
+reasoning_effort_field: reasoning_effort
+test_size: null
+train_on_last_assistant_only: false
+dataset_num_proc: 1
+dataloader_num_workers: 0
+
+expert_parallel_size: 1
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+num_train_epochs: 2
+learning_rate: 1.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 15
+
+max_length: 16384
+packing: false
+
+output_dir: /outputs/phase2_v7/sft-v7a-keepall
+eval_strategy: epoch
+save_strategy: epoch
+save_total_limit: 2
+save_only_model: true
+
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>

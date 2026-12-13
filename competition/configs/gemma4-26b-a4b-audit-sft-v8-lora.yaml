@@ -1,0 +1,57 @@
+# SFT recipe of the submitted adapter (andrewting/gemma-4-26b-a4b-workspace-auditor, the epoch-3 checkpoint).
+# Same values as the config of the run (competition/pipeline/configs/sft_v8_keepall_1row.yaml) except two paths:
+# the dataset is read from the Hub (the same 1,328 train and 69 test rows as the local copy the run used) and
+# output_dir is relative. seed 42 is the default the run used, written here so the recipe states it.
+#   halo launch sft competition/configs/gemma4-26b-a4b-audit-sft-v8-lora.yaml --nproc 1
+# Measured: one H200, 100 minutes, 498 steps, 85 GiB peak memory. checkpoint-498 (epoch 3) is the submitted adapter.
+model_name_or_path: google/gemma-4-26B-A4B-it
+moe_balancing: none
+attn_implementation: sdpa
+
+dataset:
+- andrewting/workspace-audit-sft-v8
+conversation_field: messages
+tools_field: tools
+reasoning_effort_field: reasoning_effort
+test_size: null
+train_on_last_assistant_only: false
+dataset_num_proc: 1
+dataloader_num_workers: 0
+
+expert_parallel_size: 1
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 3
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 15
+seed: 42
+
+max_length: 16384
+packing: false
+
+output_dir: outputs/sft-v8-keepall
+eval_strategy: epoch
+save_strategy: epoch
+save_total_limit: 3
+save_only_model: true
+
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>
