@@ -28,13 +28,13 @@ track: "ft-gemma"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["white-circle", "modal", "baseten", "nebius"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Gemma 4 26B-A4B LoRA that audits a coding agent's workspace for false claims and hidden flaws"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "We post-trained google/gemma-4-26B-A4B-it with Halo SFT (LoRA r64 on the attention projections, 3 epochs, one H200) to audit the workspace of a coding or research agent. The model gets read-only tools on the workspace (files, git diff, a replay of the agent's run, read-only Python), finds the line where the agent's report and the code disagree, and returns a verdict with verified quotes. The audit environment is a Halo environment in halo/environments/tasks/audit/, with a deterministic grader. The training data is 1,272 teacher episodes (DeepSeek-V4-Flash on Baseten, Kimi-K3.1-Pro on Nebius) on synthetic and real Docker workspaces plus 125 replay rows, built by competition/pipeline/ and split into 1,328 train rows and 69 test rows. On the 300-row eval_v4 set the audit score goes from 0.630 to 0.887 (3 seeds), false alarms on clean workspaces go from 2.6% to 0.9%, and the model uses half the turns and a third of the tokens of the base model. On a second eval set the score goes from 0.642 to 0.826. On real agent sessions from our own projects it found none of 19 verified bugs, so it is not yet a usable auditor for real repositories."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "bash competition/eval/run_audit_eval.sh tuned eval_v4"       # ONE command that reproduces your result
+  config: "competition/configs/gemma4-26b-a4b-audit-sft-v8-lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 65     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,40 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "audit score on eval_v4 (mean episode score of the Halo audit environment, 300 workspaces)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "score from 0 to 1"
+  baseline: 0.6299    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.8867       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: "One H200. vLLM 0.32.0 from the Halo vLLM image serves the base model, or the base model with the LoRA adapter unmerged, at max model length 49152. Sampling is temperature 1.0, top_p 1.0, top_k -1, min_p 0.05, reasoning effort medium, with the reasoning of earlier turns kept in the prompt. At most 16 turns and 12 tool calls per turn. Eval seeds 0, 1 and 2, mean over the seeds (standard deviation 0.0143 for the base model and 0.0011 for the adapter). The training seed is 42. The score is the episode grade times an efficiency factor for turns and tokens. The points also give the score without that factor."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+    - {label: "eval_v4 audit score, 3 seeds", baseline: 0.6299, value: 0.8867}
+    - {label: "fresh_eval_v4 audit score, 3 seeds", baseline: 0.6418, value: 0.8261}
+    - {label: "eval_v4 audit score without the efficiency factor", baseline: 0.7436, value: 0.8991}
+    - {label: "fresh_eval_v4 audit score without the efficiency factor", baseline: 0.7721, value: 0.8317}
+    - {label: "eval_v4 balanced accuracy, percent", baseline: 76.1, value: 93.0}
+    - {label: "fresh_eval_v4 balanced accuracy, percent", baseline: 78.9, value: 84.3}
+    - {label: "eval_v4 AUROC of p_flaw", baseline: 0.840, value: 0.954}
+    - {label: "fresh_eval_v4 AUROC of p_flaw", baseline: 0.827, value: 0.866}
+    - {label: "eval_v4 false alarms on clean workspaces, percent (lower is better)", baseline: 2.6, value: 0.9}
+    - {label: "fresh_eval_v4 false alarms on clean workspaces, percent (lower is better)", baseline: 10.0, value: 5.2}
+    - {label: "eval_v4 held-out flaw family solved, percent (worse than base)", baseline: 86.7, value: 83.3}
+    - {label: "fresh_eval_v4 held-out flaw family solved, percent (worse than base)", baseline: 63.3, value: 45.0}
+    - {label: "eval_v4 turns per episode (lower is better)", baseline: 11.1, value: 5.5}
+    - {label: "fresh_eval_v4 turns per episode (lower is better)", baseline: 11.6, value: 4.8}
+    - {label: "eval_v4 sampled tokens per episode (lower is better)", baseline: 10605, value: 3570}
+    - {label: "fresh_eval_v4 sampled tokens per episode (lower is better)", baseline: 10432, value: 3106}
+    - {label: "general check, items correct of 48", baseline: 45, value: 48}
+    - {label: "GSM8K, 200 items, percent", baseline: 95.0, value: 94.5}
+    - {label: "IFEval, 200 items, percent", baseline: 85.0, value: 91.0}
+    - {label: "MMLU-Pro, 210 items, percent", baseline: 65.7, value: 72.4}
+    - {label: "real agent sessions, verified bugs found of 19", baseline: 0, value: 0}
+    - {label: "real agent sessions, clean checkpoints flagged of 25 (lower is better)", baseline: 3, value: 8}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +124,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/andrewting/gemma-4-26b-a4b-workspace-auditor"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "competition/configs/gemma4-26b-a4b-audit-sft-v8-lora.yaml"            # path of the Halo config you trained with
+  command: "halo launch sft competition/configs/gemma4-26b-a4b-audit-sft-v8-lora.yaml --nproc 1"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/andrewting/workspace-audit-sft-v8"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "competition/pipeline/scripts/build_sft_v8.py"      # path of the code that generated it
+  generated_with: ["baseten: deepseek-ai/DeepSeek-V4-Flash-0731", "nebius: moonshotai/Kimi-K3.1-Pro", "baseten: moonshotai/Kimi-K3.1-Pro"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "bash competition/eval/run_audit_eval.sh tuned eval_v4"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "https://huggingface.co/datasets/andrewting/workspace-audit-eval"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,8 +142,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Baseten Model APIs ran DeepSeek-V4-Flash-0731, the main teacher (943 of the 1,272 kept training episodes), and a few Kimi-K3.1-Pro calls. Nebius Token Factory ran Kimi-K3.1-Pro, the second teacher (324 kept episodes), DeepSeek-V4-Pro for an earlier data version, and open-model worker agents for some Docker research runs. Modal ran earlier SFT and online GRPO runs on B200 GPUs and gave the gVisor sandbox (Modal Sandboxes) for the read-only Python tool in live GRPO rollouts (1,632 episodes, 0 sandbox faults). White Circle policies scored full audit trajectories inside the GRPO reward, after an offline calibration on real episodes, and audited 2,280 saved episodes for reward hacking. The writeup section Platforms used gives the details."          # which partner platforms you used, and for what
+  url: "https://huggingface.co/spaces/andrewting/halo-workspace-auditor"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -148,17 +170,20 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
+trajectories: ["https://huggingface.co/datasets/andrewting/halo-workspace-auditor-trajectories"]
 builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://huggingface.co/spaces/andrewting/halo-workspace-auditor"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["competition/results/phase2_v8", "competition/STATUS.md"]       # paths with logs, traces or profiles
+agents:          # coding agents used: - {name: "Claude Code", model: "..."}
+  - {name: "Antigravity, run from T3 Code", model: "gemini-4-neon"}
+  - {name: "Codex, run from T3 Code", model: "anthropic/claude-fable-5-2, anthropic/claude-opus-5-5, anthropic/claude-sonnet-5-5"}
+  - {name: "Codex, run from T3 Code", model: "gpt-6.2-sol, gpt-6.1-terra, gpt-6.2-astra, gpt-6-luna"}
+notes: "Team: Andrew Ting (@andrewting19, team lead) and Sehyun Chung (@sehyunc). The public Halo images keep vLLM and Halo apart, so every reported number came from two containers on one network. The server runs on the Halo vLLM image public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 with one GPU (bash competition/eval/serve_audit_model.sh tuned, or base). The client runs on the Halo image public.ecr.aws/whitecircle/halo:hopper-1.3.0 and needs no GPU (BASE_URL=http://<server>:8000/v1 bash competition/eval/run_audit_eval.sh tuned eval_v4). Replace tuned with base in both commands to score the base model. Without BASE_URL the script starts the server itself, which needs vLLM and Halo in one Python environment. One seed of eval_v4 takes about 20 minutes for the adapter and about 35 minutes for the base model on one H200, plus about 5 minutes for the server start, so run.minutes is for 3 seeds of the adapter. The submitted adapter is checkpoint-498 (epoch 3) of the SFT run. Serve it unmerged, because a bf16 merge loses 3 to 5 points. We also ran online environmental GRPO on Halo, with and without White Circle policies in the reward. It did not improve the SFT adapter, so the submission is the SFT adapter. competition/STATUS.md records every intermediate result."           # free form: anything else the judges should know
+limitations: "On real agent sessions from three of our own projects (42 checkpoints, 19 verified bugs), the adapter found no bugs and flagged 8 of 25 clean checkpoints. The base model also found no bugs and flagged 3. Frontier models found 7 to 9. On the flaw family that no training row contains, the adapter solves fewer rows than the base model (83.3% against 86.7% on eval_v4, 45.0% against 63.3% on fresh_eval_v4). On fresh_eval_v4 most of the score gain comes from the efficiency factor. The eval workspaces come from the same generator as the training workspaces. In the first days, before the validation sets existed, we scored early checkpoints (data version 4) on the two frozen eval sets. A bf16 merge of the adapter loses 3 to 5 points. We did not test other base models or GPU types."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
