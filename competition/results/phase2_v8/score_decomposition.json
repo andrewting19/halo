@@ -1,0 +1,110 @@
+{
+ "eval_v4": {
+  "base": {
+   "score": {
+    "mean": 0.6299,
+    "std": 0.0143
+   },
+   "raw": {
+    "mean": 0.7436,
+    "std": 0.0185
+   },
+   "efficiency": {
+    "mean": 0.8339,
+    "std": 0.0032
+   },
+   "turns": {
+    "mean": 11.0522,
+    "std": 0.0914
+   },
+   "tokens": {
+    "mean": 10604.5633,
+    "std": 135.6981
+   },
+   "tool_calls": {
+    "mean": 10.1144,
+    "std": 0.1088
+   }
+  },
+  "tuned": {
+   "score": {
+    "mean": 0.8867,
+    "std": 0.0011
+   },
+   "raw": {
+    "mean": 0.8991,
+    "std": 0.0008
+   },
+   "efficiency": {
+    "mean": 0.9812,
+    "std": 0.0008
+   },
+   "turns": {
+    "mean": 5.5178,
+    "std": 0.0668
+   },
+   "tokens": {
+    "mean": 3569.9244,
+    "std": 60.6261
+   },
+   "tool_calls": {
+    "mean": 12.7133,
+    "std": 0.1172
+   }
+  }
+ },
+ "fresh_eval_v4": {
+  "base": {
+   "score": {
+    "mean": 0.6418,
+    "std": 0.0055
+   },
+   "raw": {
+    "mean": 0.7721,
+    "std": 0.0065
+   },
+   "efficiency": {
+    "mean": 0.8246,
+    "std": 0.0019
+   },
+   "turns": {
+    "mean": 11.5933,
+    "std": 0.057
+   },
+   "tokens": {
+    "mean": 10432.1933,
+    "std": 80.4597
+   },
+   "tool_calls": {
+    "mean": 10.5889,
+    "std": 0.0815
+   }
+  },
+  "tuned": {
+   "score": {
+    "mean": 0.8261,
+    "std": 0.0145
+   },
+   "raw": {
+    "mean": 0.8317,
+    "std": 0.0145
+   },
+   "efficiency": {
+    "mean": 0.9908,
+    "std": 0.0013
+   },
+   "turns": {
+    "mean": 4.8222,
+    "std": 0.0336
+   },
+   "tokens": {
+    "mean": 3106.3267,
+    "std": 35.2526
+   },
+   "tool_calls": {
+    "mean": 12.0844,
+    "std": 0.0214
+   }
+  }
+ }
+}
