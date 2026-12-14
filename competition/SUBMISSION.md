@@ -67,3 +67,4 @@ On real agent sessions from three of our own projects the adapter found none of 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @andrewting19, 2026-12-07
+- Rules read and accepted by: @sehyunc, 2026-12-07
